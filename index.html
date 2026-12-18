@@ -289,6 +289,7 @@ select.campo option{color:var(--testo);background:#061423}
           <div class="riga"><span>INGRESSO VOCE</span><b id="d-voce-in">—</b></div>
           <div class="riga"><span>RICERCA WEB</span><b id="d-ricerca">—</b></div>
           <div class="riga"><span>COMPUTER</span><b id="d-pc">—</b></div>
+          <div class="riga"><span>MOTORE VOCE</span><b id="d-motore">—</b></div>
           <div class="etichetta">ATTIVITÀ NEURALE</div>
           <div id="barre"></div>
           <div class="etichetta">TEMPO DI RISPOSTA</div>
@@ -464,7 +465,7 @@ async function entra(conSaluto) {
   const avvio = $("#avvio"), out = $("#avvio-testo");
   avvio.classList.remove("nascosto"); avvio.style.opacity = 1; out.textContent = "";
   const riga = async (t, attesa = 260) => { out.textContent += t + "\n"; await pausa(attesa); };
-  await riga("› AVVIO SISTEMI J.A.R.V.I.S. v4.0");
+  await riga("› AVVIO SISTEMI J.A.R.V.I.S. v5.0");
   await riga("› CONNESSIONE AL CERVELLO ..........", 100);
 
   let stato, storia, ricordi;
@@ -505,13 +506,18 @@ async function entra(conSaluto) {
   });
   const saluto = salutoOra() + (S.nome ? ", " + S.nome : "") + ". Sono operativo. Come posso aiutarti?";
   aggiungiMessaggio("jarvis", saluto);
-  if (conSaluto && $("#opt-voce").checked) parla(saluto);
+  if (conSaluto && $("#opt-voce").checked) parla(saluto, salutoInglese());
 }
 
 function mostraStatoExtra(stato) {
   $("#d-ricerca").textContent = stato.ricerca === "tavily" ? "COMPLETA" : "BASE";
   $("#d-pc").textContent = stato.pc ? "ONLINE" : "OFFLINE";
   $("#d-pc").style.color = stato.pc ? "var(--ok)" : "";
+}
+
+function salutoInglese() {
+  const h = new Date().getHours();
+  return (h < 5 ? "Still awake" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening") + (S.nome ? ", " + S.nome : "") + ". All systems are online. How can I help?";
 }
 
 function salutoOra() {
@@ -560,7 +566,7 @@ async function invia({ testo, audio, modalita }) {
     impostaConversazione(false);
     const r = "Va bene, mi fermo. Sono qui quando ti serve.";
     aggiungiMessaggio("utente", testo); aggiungiMessaggio("jarvis", r);
-    if ($("#opt-voce").checked) parla(r);
+    if ($("#opt-voce").checked) parla(r, "Very well, I'll stand by. I'm here whenever you need me.");
     return;
   }
   S.occupato = true;
@@ -569,7 +575,9 @@ async function invia({ testo, audio, modalita }) {
   impostaStato("elaborazione");
   const t0 = performance.now();
   try {
-    const j = await api("chat", { testo: testo || "", audio: audio || null, modalita, profondo: $("#opt-profondo").checked });
+    const parlera = $("#opt-voce").checked && (modalita === "voce" || $("#opt-leggi-tutto").checked);
+    const j = await api("chat", { testo: testo || "", audio: audio || null, modalita, profondo: $("#opt-profondo").checked,
+      voceInglese: parlera && voceKokoro() });
     attesa.remove();
     if (!j.ok) throw new Error(j.dettaglio || j.errore || "errore");
     registraLatenza(performance.now() - t0);
@@ -588,7 +596,7 @@ async function invia({ testo, audio, modalita }) {
     if (fermare) impostaConversazione(false);
     S.occupato = false;
     const daLeggere = $("#opt-voce").checked && (modalita === "voce" || $("#opt-leggi-tutto").checked);
-    if (daLeggere) await parla(j.risposta); else impostaStato("inattivo");
+    if (daLeggere) await parla(j.risposta, j.voce); else impostaStato("inattivo");
     if (S.conversazione && !fermare) setTimeout(() => S.conversazione && !S.occupato && avviaAscolto(), 350);
   } catch (e) {
     attesa.remove();
@@ -678,7 +686,7 @@ async function annullaAzione(aVoce) {
   api("annullaAzione").catch(() => {});
   const r = "Va bene, annullato.";
   aggiungiMessaggio("jarvis", r);
-  if ($("#opt-voce").checked && aVoce) await parla(r);
+  if ($("#opt-voce").checked && aVoce) await parla(r, "Okay, cancelled.");
   if (S.conversazione) setTimeout(() => S.conversazione && !S.occupato && avviaAscolto(), 350);
 }
 
@@ -797,6 +805,14 @@ $("#form-ricordo").addEventListener("submit", async ev => {
    --------------------------------------------------------------- */
 let voci = [], voceScelta = null, audioSbloccato = false;
 
+const VOCI_KOKORO = [
+  ["bm_george", "George · uomo britannico", "uk"], ["bm_fable", "Fable · uomo britannico", "uk"], ["bm_lewis", "Lewis · uomo britannico", "uk"], ["bm_daniel", "Daniel · uomo britannico", "uk"],
+  ["am_michael", "Michael · uomo americano", "us"], ["am_fenrir", "Fenrir · uomo americano", "us"], ["am_puck", "Puck · uomo americano", "us"], ["am_adam", "Adam · uomo americano", "us"],
+  ["bf_emma", "Emma · donna britannica", "uk"], ["bf_isabella", "Isabella · donna britannica", "uk"], ["af_heart", "Heart · donna americana", "us"], ["af_bella", "Bella · donna americana", "us"]
+];
+const VOCE_PREDEFINITA = "kk:bm_george";
+const voceKokoro = () => ($("#scelta-voce").value || "").indexOf("kk:") === 0;
+
 const VOCI_AI = [
   ["Charon", "profonda e autorevole", "m"], ["Algieba", "morbida e raffinata", "m"], ["Iapetus", "chiara e pulita", "m"],
   ["Rasalgethi", "da narratore", "m"], ["Sadaltager", "colta e pacata", "m"], ["Orus", "decisa", "m"], ["Schedar", "equilibrata", "m"],
@@ -816,18 +832,21 @@ function preparaVoci() {
     voci.sort((a, b) => punteggio(b) - punteggio(a));
     const opt = (v, t) => '<option value="' + v + '">' + escapeHtml(t) + '</option>';
     sel.innerHTML =
-      '<optgroup label="Voci AI naturali · uomo">' + VOCI_AI.filter(v => v[2] === "m").map(v => opt("ai:" + v[0], v[0] + " · " + v[1])).join("") + '</optgroup>' +
-      '<optgroup label="Voci AI naturali · donna">' + VOCI_AI.filter(v => v[2] === "f").map(v => opt("ai:" + v[0], v[0] + " · " + v[1])).join("") + '</optgroup>' +
+      '<optgroup label="Kokoro · inglese (gratis, illimitata, sul dispositivo)">' + VOCI_KOKORO.map(v => opt("kk:" + v[0], v[1])).join("") + '</optgroup>' +
+      '<optgroup label="Voci AI Google · italiano · uomo">' + VOCI_AI.filter(v => v[2] === "m").map(v => opt("ai:" + v[0], v[0] + " · " + v[1])).join("") + '</optgroup>' +
+      '<optgroup label="Voci AI Google · italiano · donna">' + VOCI_AI.filter(v => v[2] === "f").map(v => opt("ai:" + v[0], v[0] + " · " + v[1])).join("") + '</optgroup>' +
       '<optgroup label="Voci del dispositivo (immediate)">' + (voci.length ? voci.map(v => opt("dev:" + v.name, v.name)).join("") : opt("dev:", "Voce italiana predefinita")) + '</optgroup>';
-    const salvata = leggi("jarvis_voce_scelta") || "ai:Charon";
+    if (leggi("jarvis_voce_versione") !== "kokoro1") { scrivi("jarvis_voce_scelta", VOCE_PREDEFINITA); scrivi("jarvis_voce_versione", "kokoro1"); }
+    const salvata = leggi("jarvis_voce_scelta") || VOCE_PREDEFINITA;
     sel.value = salvata;
-    if (sel.value !== salvata) sel.value = "ai:Charon";
+    if (sel.value !== salvata) sel.value = VOCE_PREDEFINITA;
     applicaScelta();
   };
   const applicaScelta = () => {
-    const v = sel.value || "ai:Charon";
+    const v = sel.value || VOCE_PREDEFINITA;
     if (v.indexOf("dev:") === 0) { voceScelta = voci.find(x => x.name === v.slice(4)) || voci[0] || null; }
-    $("#riga-tono").style.display = v.indexOf("ai:") === 0 ? "" : "none";
+    $("#riga-tono").style.display = v.indexOf("dev:") === 0 ? "none" : "";
+    if (v.indexOf("kk:") === 0 && !IOS) setTimeout(() => Kokoro.prepara().catch(() => {}), 1500);   // sul PC la scarica subito
   };
   carica();
   if (window.speechSynthesis) speechSynthesis.onvoiceschanged = carica;
@@ -838,7 +857,7 @@ function preparaVoci() {
 $("#opt-voce").onchange = e => { scrivi("jarvis_voce", e.target.checked ? "1" : "0"); if (!e.target.checked) fermaVoce(); };
 $("#opt-leggi-tutto").onchange = e => scrivi("jarvis_leggi_tutto", e.target.checked ? "1" : "0");
 $("#opt-profondo").onchange = e => { scrivi("jarvis_profondo", e.target.checked ? "1" : "0"); notifica("RAGIONAMENTO", e.target.checked ? "Profondo: risposte più ragionate, ma più lente." : "Rapido: risposte veloci."); };
-$("#btn-prova-voce").onclick = () => { sbloccaAudio(); parla("Ciao" + (S.nome ? " " + S.nome : "") + ", sono Jarvis. Questa è la mia nuova voce: ti piace?"); };
+$("#btn-prova-voce").onclick = () => { sbloccaAudio(); parla("Ciao" + (S.nome ? " " + S.nome : "") + ", sono Jarvis. Questa è la mia nuova voce: ti piace?", "Hello" + (S.nome ? " " + S.nome : "") + ", I'm Jarvis. This is my new voice. Do you like it?"); };
 
 // iPhone permette la voce solo dopo un tocco: la "sblocchiamo" al primo tocco
 function sbloccaAudio() {
@@ -909,10 +928,29 @@ function base64InPcm(b64) {
   return out;
 }
 
-async function parla(testo) {
+async function parla(testo, inglese) {
   const mio = ++codaVoce;
   fermaAudio();
-  const scelta = $("#scelta-voce").value || "ai:Charon";
+  const scelta = $("#scelta-voce").value || VOCE_PREDEFINITA;
+  if (scelta.indexOf("kk:") === 0) {
+    try {
+      impostaStato("elaborazione");
+      if (!inglese) {
+        const t = await api("traduci", { testo: testoParlato(testo) });
+        if (!t.ok) throw new Error("traduzione non riuscita");
+        inglese = t.testo;
+      }
+      if (mio !== codaVoce) return;
+      await parlaKokoro(testoParlato(inglese), scelta.slice(3), mio);
+      if (mio === codaVoce && (S.stato === "parla" || S.stato === "elaborazione")) impostaStato("inattivo");
+      return;
+    } catch (e) {
+      if (mio !== codaVoce) return;
+      console.warn("Kokoro non disponibile:", e.message);
+      notifica("VOCE", "La voce Kokoro non è disponibile su questo dispositivo (" + e.message.slice(0, 80) + "): uso la voce del dispositivo.");
+      return parlaDispositivo(inglese || testo, mio, inglese ? "en-GB" : "it-IT");
+    }
+  }
   if (scelta.indexOf("ai:") === 0 && !S.voceAIesaurita) {
     try {
       impostaStato("elaborazione");
@@ -950,7 +988,7 @@ async function parla(testo) {
   return parlaDispositivo(testo, mio);
 }
 
-function parlaDispositivo(testo, mio) {
+function parlaDispositivo(testo, mio, lingua) {
   return new Promise(risolvi => {
     if (!window.speechSynthesis) { impostaStato("inattivo"); return risolvi(); }
     try { speechSynthesis.cancel(); } catch (e) {}
@@ -965,8 +1003,9 @@ function parlaDispositivo(testo, mio) {
       if (mio !== codaVoce) return risolvi();
       if (i >= frasi.length) { impostaStato("inattivo"); return risolvi(); }
       const u = new SpeechSynthesisUtterance(frasi[i++]);
-      u.lang = "it-IT";
-      if (voceScelta) u.voice = voceScelta;
+      u.lang = lingua || "it-IT";
+      if (voceScelta && u.lang === "it-IT") u.voice = voceScelta;
+      else if (lingua === "en-GB") { const en = speechSynthesis.getVoices().find(v => /^en-GB/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/i.test(v.lang)); if (en) u.voice = en; }
       u.rate = 1.03; u.pitch = 0.95;
       u.onboundary = () => { S.livello = Math.min(1, S.livello + 0.55); };
       u.onend = prossima;
@@ -976,6 +1015,122 @@ function parlaDispositivo(testo, mio) {
     prossima();
   });
 }
+/* ---------------------------------------------------------------
+   Kokoro: voce neurale gratuita che gira sul dispositivo.
+   Lavora in un "worker" separato, così l'interfaccia non si blocca.
+   --------------------------------------------------------------- */
+const Kokoro = {
+  worker: null, pronto: null, attese: {}, n: 0,
+  codice: `
+    import { KokoroTTS } from "https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js";
+    let caricamento = null;
+    function carica(device, dtype) {
+      if (!caricamento) caricamento = (async () => {
+        const opz = (dev, dt) => ({ device: dev, dtype: dt, progress_callback: p => {
+          if (p && p.status === "progress" && /onnx/.test(p.file || "")) self.postMessage({ tipo: "progresso", perc: Math.round(p.progress || 0) });
+        } });
+        try { return await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", opz(device, dtype)); }
+        catch (e) {
+          if (device === "wasm") throw e;
+          self.postMessage({ tipo: "info", testo: "webgpu non disponibile, uso wasm" });
+          return await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", opz("wasm", "q8"));
+        }
+      })();
+      return caricamento;
+    }
+    self.onmessage = async (e) => {
+      const m = e.data;
+      try {
+        const tts = await carica(m.device, m.dtype);
+        if (m.tipo === "prepara") { self.postMessage({ tipo: "pronto", id: m.id }); return; }
+        const a = await tts.generate(m.testo, { voice: m.voce, speed: m.velocita || 1 });
+        const pcm = a.audio;
+        self.postMessage({ tipo: "audio", id: m.id, audio: pcm, sr: a.sampling_rate || 24000 }, [pcm.buffer]);
+      } catch (err) {
+        caricamento = null;
+        self.postMessage({ tipo: "errore", id: m.id, messaggio: String(err && err.message || err) });
+      }
+    };`,
+  avvia() {
+    if (this.worker) return;
+    this.worker = new Worker(URL.createObjectURL(new Blob([this.codice], { type: "text/javascript" })), { type: "module" });
+    this.worker.onmessage = e => {
+      const m = e.data;
+      if (m.tipo === "progresso") { $("#d-motore").textContent = "SCARICO " + m.perc + "%"; return; }
+      if (m.tipo === "info") { console.info("Kokoro:", m.testo); return; }
+      const att = this.attese[m.id]; if (!att) return;
+      delete this.attese[m.id];
+      if (m.tipo === "errore") att.rifiuta(new Error(m.messaggio)); else att.risolvi(m);
+    };
+    this.worker.onerror = e => { Object.values(this.attese).forEach(a => a.rifiuta(new Error(e.message || "worker"))); this.attese = {}; };
+  },
+  chiedi(msg) {
+    this.avvia();
+    const id = ++this.n;
+    const gpu = !!navigator.gpu && !IOS;
+    return new Promise((risolvi, rifiuta) => {
+      this.attese[id] = { risolvi, rifiuta };
+      this.worker.postMessage(Object.assign({ id, device: gpu ? "webgpu" : "wasm", dtype: gpu ? "fp32" : "q8" }, msg));
+    });
+  },
+  prepara() {
+    if (!this.pronto) {
+      if (!leggi("jarvis_kokoro_scaricata")) notifica("VOCE", "Preparo la voce Kokoro: la scarico una sola volta (circa 90 MB).");
+      $("#d-motore").textContent = "PREPARAZIONE";
+      this.pronto = this.chiedi({ tipo: "prepara" }).then(r => {
+        scrivi("jarvis_kokoro_scaricata", "1");
+        $("#d-motore").textContent = "KOKORO PRONTA";
+        return r;
+      }).catch(e => { this.pronto = null; $("#d-motore").textContent = "KOKORO ERRORE"; throw e; });
+    }
+    return this.pronto;
+  },
+  genera(testo, voce, velocita) { return this.prepara().then(() => this.chiedi({ tipo: "genera", testo, voce, velocita })); }
+};
+
+function frasiInglesi(testo) {
+  return (testo.match(/[^.!?]+[.!?]+["')]*\s*|[^.!?]+$/g) || [testo])
+    .reduce((acc, f) => { const u = acc[acc.length - 1]; if (u && u.length < 60) acc[acc.length - 1] = u + f; else acc.push(f); return acc; }, [])
+    .map(f => f.trim()).filter(Boolean);
+}
+
+function floatInInt16(f) {
+  const out = new Int16Array(f.length);
+  for (let i = 0; i < f.length; i++) { const x = Math.max(-1, Math.min(1, f[i])); out[i] = x < 0 ? x * 0x8000 : x * 0x7fff; }
+  return out;
+}
+
+function suonaPcm(pcm, freq, mio) {
+  return new Promise(risolvi => {
+    if (mio !== codaVoce) return risolvi();
+    const url = URL.createObjectURL(pcmInWav(pulisciAudio(pcm, freq), freq));
+    if (S.urlVoce) URL.revokeObjectURL(S.urlVoce);
+    S.urlVoce = url;
+    fineLettura = () => { fineLettura = null; risolvi(); };
+    lettore.onended = () => fineLettura && fineLettura();
+    lettore.onerror = () => fineLettura && fineLettura();
+    lettore.src = url;
+    lettore.defaultPlaybackRate = 1; lettore.playbackRate = 1;
+    impostaStato("parla");
+    lettore.play().catch(() => fineLettura && fineLettura());
+  });
+}
+
+// legge una frase mentre prepara la successiva: così parla prima
+async function parlaKokoro(testo, voce, mio) {
+  const frasi = frasiInglesi(testo);
+  if (!frasi.length) return;
+  const vel = parseFloat($("#scelta-velocita").value) || 1;
+  let prossima = Kokoro.genera(frasi[0], voce, vel);
+  for (let i = 0; i < frasi.length; i++) {
+    const r = await prossima;
+    if (mio !== codaVoce) return;
+    if (i + 1 < frasi.length) prossima = Kokoro.genera(frasi[i + 1], voce, vel);
+    await suonaPcm(floatInInt16(r.audio), r.sr, mio);
+    if (mio !== codaVoce) return;
+  }
+}
+
 function fermaAudio() {
   try { speechSynthesis.cancel(); } catch (e) {}
   try { lettore.pause(); } catch (e) {}
