@@ -133,6 +133,7 @@ function doPost(e) {
       case "aggiungiRicordo":  return json_({ ok: true, ricordo: salvaRicordo_(dati.testo) });
       case "cancellaRicordo":  return json_({ ok: cancellaRicordo_(dati.id) });
       case "voce":             return json_(voce_(dati.testo, dati.voce, dati.stile));
+      case "traduci":          return json_(traduci_(dati.testo));
       case "confermaAzione":   return json_(confermaAzione_(dati.id));
       case "annullaAzione":    PROPS.deleteProperty("AZIONE_IN_ATTESA"); return json_({ ok: true });
       case "logout":           revocaToken_(dati.token); return json_({ ok: true });
@@ -219,7 +220,7 @@ function chat_(dati) {
   if (!testoUtente && !audio) return { ok: false, errore: "messaggio_vuoto" };
 
   const ricordi = leggiRicordi_();
-  const sistema = istruzioni_(ricordi, vocale, !!audio);
+  const sistema = istruzioni_(ricordi, vocale, !!audio, !!dati.voceInglese);
 
   // memoria breve: ultimi messaggi della conversazione
   const storia = leggiChat_(MESSAGGI_IN_MEMORIA_BREVE, false).map(m => ({
@@ -243,9 +244,11 @@ function chat_(dati) {
   let trascrizione = testoUtente;
   const nuoviRicordi = [];
   const dimenticati = [];
-  testo = testo.replace(/\[\[\s*(RICORDA|DIMENTICA|TRASCRIZIONE)\s*:\s*([\s\S]*?)\]\]/gi, (tutto, tipo, valore) => {
+  let voceInglese = "";
+  testo = testo.replace(/\[\[\s*(RICORDA|DIMENTICA|TRASCRIZIONE|VOCE)\s*:\s*([\s\S]*?)\]\]/gi, (tutto, tipo, valore) => {
     tipo = tipo.toUpperCase();
     valore = valore.trim();
+    if (tipo === "VOCE") voceInglese = valore;
     if (tipo === "RICORDA" && valore) nuoviRicordi.push(valore);
     if (tipo === "DIMENTICA" && valore) dimenticati.push(valore);
     if (tipo === "TRASCRIZIONE") trascrizione = valore;
@@ -270,6 +273,7 @@ function chat_(dati) {
     ricordiNuovi: salvati,
     ricordiDimenticati: dimenticati.length,
     ricordiTotali: ricordi.length + salvati.length - dimenticati.length,
+    voce: voceInglese,
     fonti: (risposta.extra && risposta.extra.fonti || []).slice(0, 6),
     strumenti: risposta.extra && risposta.extra.usati || [],
     azione: risposta.extra && risposta.extra.azione || null,
@@ -277,7 +281,7 @@ function chat_(dati) {
   };
 }
 
-function istruzioni_(ricordi, vocale, haAudio) {
+function istruzioni_(ricordi, vocale, haAudio, voceInglese) {
   const nome = PROPS.getProperty("NOME_UTENTE") || NOME_UTENTE;
   const r = [];
   r.push("Sei JARVIS, l'assistente personale di " + nome + ". Ti ispiri al JARVIS dei film: brillante, efficiente, affidabile, con un pizzico di ironia. Con " + nome + " hai un tono amichevole e caloroso: gli dai del tu e parli sempre in italiano.");
@@ -291,6 +295,9 @@ function istruzioni_(ricordi, vocale, haAudio) {
     r.push("- La risposta verrà LETTA AD ALTA VOCE: niente elenchi, simboli, emoji, tabelle o markdown. Frasi naturali, al massimo 3 o 4, a meno che " + nome + " chieda esplicitamente più dettagli.");
   } else {
     r.push("- Puoi usare una formattazione semplice (grassetto, elenchi) quando rende la risposta più chiara.");
+  }
+  if (voceInglese) {
+    r.push("- La tua voce parla in INGLESE: dopo la risposta in italiano aggiungi SEMPRE in fondo una riga [[VOCE: la stessa risposta tradotta in inglese britannico parlato, naturale e scorrevole, senza markdown, simboli o emoji]]. Se ci sono codice, link o tabelle, nella versione inglese riassumili a parole. Lo schermo mostra l'italiano, la voce legge l'inglese.");
   }
   if (haAudio) {
     r.push("- L'ultimo messaggio di " + nome + " è un AUDIO. Inizia la risposta con una riga [[TRASCRIZIONE: le parole esatte che ha detto]] e poi rispondi normalmente. Se l'audio è vuoto o incomprensibile, trascrivi [[TRASCRIZIONE: (incomprensibile)]] e chiedigli gentilmente di ripetere.");
@@ -1097,6 +1104,16 @@ function voce_(testo, voce, tono) {
     errori.push(m + ": " + codice + " " + res.getContentText().slice(0, 150));
   }
   return { ok: false, errore: "voce_non_disponibile", dettaglio: errori.join(" | ").slice(0, 500) };
+}
+
+
+// Traduce in inglese parlato le frasi da leggere con la voce inglese
+function traduci_(testo) {
+  testo = String(testo || "").trim().slice(0, 3000);
+  if (!testo) return { ok: false, errore: "testo_vuoto" };
+  const r = chiamaCervello_("Traduci in inglese britannico parlato, naturale e scorrevole, il testo che ricevi. Rispondi SOLO con la traduzione: niente virgolette, niente markdown, niente emoji. Trasforma eventuali elenchi in frasi e riassumi a parole codice o link.",
+    [{ role: "user", parts: [{ text: testo }] }], {});
+  return { ok: true, testo: r.testo.replace(/\[\[[\s\S]*?\]\]/g, "").trim() };
 }
 
 
