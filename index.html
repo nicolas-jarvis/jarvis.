@@ -116,7 +116,9 @@ aside .pannello{flex:1;display:flex;flex-direction:column;min-height:0}
 #barre{display:flex;align-items:flex-end;gap:3px;height:42px;margin:6px 0 4px}
 #barre i{flex:1;background:linear-gradient(180deg,var(--c),rgba(57,213,255,.15));opacity:.75;transition:height .35s}
 #grafico-latenza{width:100%;height:46px;display:block}
-select.campo{font-size:13px;padding:9px 10px}
+select.campo{font-size:14px;padding:9px 10px;font-family:var(--corpo);letter-spacing:0}
+select.campo optgroup{font-style:normal;color:var(--c)}
+select.campo option{color:var(--testo);background:#061423}
 .interruttore{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:13px;color:var(--testo2)}
 .interruttore input{display:none}
 .interruttore label{width:42px;height:22px;border:1px solid var(--c-dim);position:relative;cursor:pointer;background:rgba(0,20,35,.7)}
@@ -294,6 +296,15 @@ select.campo{font-size:13px;padding:9px 10px}
 
           <div class="etichetta">VOCE DI JARVIS</div>
           <select id="scelta-voce" class="campo"></select>
+          <div id="riga-tono" style="margin-top:8px">
+            <select id="scelta-tono" class="campo">
+              <option value="maggiordomo">Tono: maggiordomo elegante</option>
+              <option value="amichevole">Tono: amichevole e caldo</option>
+              <option value="profondo">Tono: profondo e calmo</option>
+              <option value="energico">Tono: energico</option>
+              <option value="naturale">Tono: naturale</option>
+            </select>
+          </div>
           <div class="interruttore"><span>Risposte a voce</span><input type="checkbox" id="opt-voce" checked><label for="opt-voce"></label></div>
           <div class="interruttore"><span>Ragionamento profondo<br><small style="opacity:.7">più intelligente ma più lento</small></span><input type="checkbox" id="opt-profondo"><label for="opt-profondo"></label></div>
           <div class="interruttore"><span>Leggi anche le risposte scritte</span><input type="checkbox" id="opt-leggi-tutto"><label for="opt-leggi-tutto"></label></div>
@@ -454,7 +465,7 @@ async function entra(conSaluto) {
   const avvio = $("#avvio"), out = $("#avvio-testo");
   avvio.classList.remove("nascosto"); avvio.style.opacity = 1; out.textContent = "";
   const riga = async (t, attesa = 260) => { out.textContent += t + "\n"; await pausa(attesa); };
-  await riga("› AVVIO SISTEMI J.A.R.V.I.S. v3.0");
+  await riga("› AVVIO SISTEMI J.A.R.V.I.S. v4.0");
   await riga("› CONNESSIONE AL CERVELLO ..........", 100);
 
   let stato, storia, ricordi;
@@ -787,36 +798,55 @@ $("#form-ricordo").addEventListener("submit", async ev => {
    --------------------------------------------------------------- */
 let voci = [], voceScelta = null, audioSbloccato = false;
 
+const VOCI_AI = [
+  ["Charon", "profonda e autorevole", "m"], ["Algieba", "morbida e raffinata", "m"], ["Iapetus", "chiara e pulita", "m"],
+  ["Rasalgethi", "da narratore", "m"], ["Sadaltager", "colta e pacata", "m"], ["Orus", "decisa", "m"], ["Schedar", "equilibrata", "m"],
+  ["Alnilam", "ferma e sicura", "m"], ["Enceladus", "calda e soffiata", "m"], ["Umbriel", "rilassata", "m"], ["Achird", "cordiale", "m"],
+  ["Algenib", "ruvida", "m"], ["Fenrir", "vivace", "m"], ["Puck", "allegra", "m"],
+  ["Kore", "decisa", "f"], ["Sulafat", "calda", "f"], ["Despina", "morbida", "f"], ["Aoede", "leggera", "f"], ["Callirrhoe", "rilassata", "f"],
+  ["Erinome", "chiara", "f"], ["Vindemiatrix", "gentile", "f"], ["Gacrux", "matura", "f"], ["Achernar", "dolce", "f"], ["Zephyr", "luminosa", "f"],
+  ["Leda", "giovane", "f"], ["Laomedeia", "allegra", "f"], ["Pulcherrima", "diretta", "f"], ["Autonoe", "brillante", "f"]
+];
+
 function preparaVoci() {
-  if (!window.speechSynthesis) { $("#scelta-voce").innerHTML = "<option>Non disponibile</option>"; return; }
+  const sel = $("#scelta-voce");
   const carica = () => {
-    voci = speechSynthesis.getVoices().filter(v => /^it/i.test(v.lang));
-    const sel = $("#scelta-voce");
-    if (!voci.length) { sel.innerHTML = "<option>Voce italiana predefinita</option>"; return; }
-    const salvata = leggi("jarvis_voce_nome");
+    voci = window.speechSynthesis ? speechSynthesis.getVoices().filter(v => /^it/i.test(v.lang)) : [];
     const punteggio = v => (/natural|neural|online|premium|enhanced|migliorat/i.test(v.name) ? 10 : 0)
-      + (/diego|giuseppe|luca|cosimo|benigno|gianni|paolo|rocko|eddy|reed|grandpa/i.test(v.name) ? 3 : 0)
-      + (/google/i.test(v.name) ? 2 : 0);
+      + (/diego|giuseppe|luca|cosimo|benigno|gianni|paolo/i.test(v.name) ? 3 : 0) + (/google/i.test(v.name) ? 2 : 0);
     voci.sort((a, b) => punteggio(b) - punteggio(a));
-    sel.innerHTML = voci.map((v, i) => `<option value="${i}">${escapeHtml(v.name)}</option>`).join("");
-    let idx = voci.findIndex(v => v.name === salvata);
-    if (idx < 0) idx = 0;
-    sel.value = idx; voceScelta = voci[idx];
+    const opt = (v, t) => '<option value="' + v + '">' + escapeHtml(t) + '</option>';
+    sel.innerHTML =
+      '<optgroup label="Voci AI naturali · uomo">' + VOCI_AI.filter(v => v[2] === "m").map(v => opt("ai:" + v[0], v[0] + " · " + v[1])).join("") + '</optgroup>' +
+      '<optgroup label="Voci AI naturali · donna">' + VOCI_AI.filter(v => v[2] === "f").map(v => opt("ai:" + v[0], v[0] + " · " + v[1])).join("") + '</optgroup>' +
+      '<optgroup label="Voci del dispositivo (immediate)">' + (voci.length ? voci.map(v => opt("dev:" + v.name, v.name)).join("") : opt("dev:", "Voce italiana predefinita")) + '</optgroup>';
+    const salvata = leggi("jarvis_voce_scelta") || "ai:Charon";
+    sel.value = salvata;
+    if (sel.value !== salvata) sel.value = "ai:Charon";
+    applicaScelta();
+  };
+  const applicaScelta = () => {
+    const v = sel.value || "ai:Charon";
+    if (v.indexOf("dev:") === 0) { voceScelta = voci.find(x => x.name === v.slice(4)) || voci[0] || null; }
+    $("#riga-tono").style.display = v.indexOf("ai:") === 0 ? "" : "none";
   };
   carica();
-  speechSynthesis.onvoiceschanged = carica;
-  $("#scelta-voce").onchange = e => { voceScelta = voci[+e.target.value]; scrivi("jarvis_voce_nome", voceScelta ? voceScelta.name : ""); };
+  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = carica;
+  sel.onchange = () => { scrivi("jarvis_voce_scelta", sel.value); applicaScelta(); sbloccaAudio(); $("#btn-prova-voce").click(); };
+  $("#scelta-tono").value = leggi("jarvis_tono") || "maggiordomo";
+  $("#scelta-tono").onchange = e => { scrivi("jarvis_tono", e.target.value); sbloccaAudio(); $("#btn-prova-voce").click(); };
 }
 $("#opt-voce").onchange = e => { scrivi("jarvis_voce", e.target.checked ? "1" : "0"); if (!e.target.checked) fermaVoce(); };
 $("#opt-leggi-tutto").onchange = e => scrivi("jarvis_leggi_tutto", e.target.checked ? "1" : "0");
 $("#opt-profondo").onchange = e => { scrivi("jarvis_profondo", e.target.checked ? "1" : "0"); notifica("RAGIONAMENTO", e.target.checked ? "Profondo: risposte più ragionate, ma più lente." : "Rapido: risposte veloci."); };
-$("#btn-prova-voce").onclick = () => { sbloccaAudio(); parla("Ciao" + (S.nome ? " " + S.nome : "") + ", questa è la mia voce. Ti piace?"); };
+$("#btn-prova-voce").onclick = () => { sbloccaAudio(); parla("Ciao" + (S.nome ? " " + S.nome : "") + ", sono Jarvis. Questa è la mia nuova voce: ti piace?"); };
 
 // iPhone permette la voce solo dopo un tocco: la "sblocchiamo" al primo tocco
 function sbloccaAudio() {
   if (audioSbloccato) return;
   audioSbloccato = true;
   try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+  try { lettore.src = URL.createObjectURL(pcmInWav(new Int16Array(2400), 24000)); lettore.play().catch(() => {}); } catch (e) {}
   ottieniContestoAudio();
 }
 
@@ -832,16 +862,73 @@ function testoParlato(t) {
 }
 
 let codaVoce = 0;
-function parla(testo) {
+const lettore = new Audio();
+lettore.preload = "auto";
+let fineLettura = null;
+
+// trasforma l'audio grezzo della voce AI in un file WAV riproducibile
+function pcmInWav(campioni, freq) {
+  const buf = new ArrayBuffer(44 + campioni.length * 2), v = new DataView(buf);
+  const str = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  str(0, "RIFF"); v.setUint32(4, 36 + campioni.length * 2, true); str(8, "WAVE"); str(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, freq, true);
+  v.setUint32(28, freq * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, "data"); v.setUint32(40, campioni.length * 2, true);
+  new Int16Array(buf, 44).set(campioni);
+  return new Blob([buf], { type: "audio/wav" });
+}
+function base64InPcm(b64) {
+  const bin = atob(b64), n = bin.length >> 1, out = new Int16Array(n);
+  for (let i = 0; i < n; i++) { const lo = bin.charCodeAt(2 * i), hi = bin.charCodeAt(2 * i + 1); out[i] = (hi << 8 | lo) << 16 >> 16; }
+  return out;
+}
+
+async function parla(testo) {
+  const mio = ++codaVoce;
+  fermaAudio();
+  const scelta = $("#scelta-voce").value || "ai:Charon";
+  if (scelta.indexOf("ai:") === 0 && !S.voceAIesaurita) {
+    try {
+      impostaStato("elaborazione");
+      const parlato = testoParlato(testo);
+      if (!parlato) { impostaStato("inattivo"); return; }
+      const j = await api("voce", { testo: parlato, voce: scelta.slice(3), stile: $("#scelta-tono").value });
+      if (mio !== codaVoce) return;
+      if (!j.ok) throw new Error(j.dettaglio || j.errore);
+      const url = URL.createObjectURL(pcmInWav(base64InPcm(j.audio), j.frequenza || 24000));
+      await new Promise(risolvi => {
+        fineLettura = () => { fineLettura = null; risolvi(); };
+        if (S.urlVoce) URL.revokeObjectURL(S.urlVoce);
+        S.urlVoce = url;
+        lettore.onended = () => fineLettura && fineLettura();
+        lettore.onerror = () => fineLettura && fineLettura();
+        lettore.src = url;
+        impostaStato("parla");
+        lettore.play().catch(() => fineLettura && fineLettura());
+      });
+      if (mio === codaVoce && S.stato === "parla") impostaStato("inattivo");
+      return;
+    } catch (e) {
+      if (mio !== codaVoce) return;
+      // per un po' usa la voce del dispositivo, poi riprova quella AI
+      S.voceAIesaurita = true;
+      notifica("VOCE", /429|quota/i.test(e.message) ? "La voce AI ha raggiunto il limite gratuito: per ora uso la voce del dispositivo." : "La voce AI non risponde: per ora uso la voce del dispositivo.");
+      setTimeout(() => { S.voceAIesaurita = false; }, 30 * 60000);
+      console.warn("Voce AI non disponibile:", e.message);
+    }
+  }
+  if (mio !== codaVoce) return;
+  return parlaDispositivo(testo, mio);
+}
+
+function parlaDispositivo(testo, mio) {
   return new Promise(risolvi => {
     if (!window.speechSynthesis) { impostaStato("inattivo"); return risolvi(); }
-    fermaVoce();
-    const mio = ++codaVoce;
+    try { speechSynthesis.cancel(); } catch (e) {}
     // le frasi vengono lette una alla volta (Chrome taglia i testi lunghi)
     const frasi = (testoParlato(testo).match(/[^.!?;:]+[.!?;:]*\s*/g) || [testoParlato(testo)])
       .reduce((acc, f) => { const u = acc[acc.length - 1]; if (u && (u + f).length < 180) acc[acc.length - 1] = u + f; else acc.push(f); return acc; }, [])
       .filter(f => f.trim());
-    if (!frasi.length) return risolvi();
+    if (!frasi.length) { impostaStato("inattivo"); return risolvi(); }
     impostaStato("parla");
     let i = 0;
     const prossima = () => {
@@ -859,7 +946,12 @@ function parla(testo) {
     prossima();
   });
 }
-function fermaVoce() { codaVoce++; try { speechSynthesis.cancel(); } catch (e) {} if (S.stato === "parla") impostaStato("inattivo"); }
+function fermaAudio() {
+  try { speechSynthesis.cancel(); } catch (e) {}
+  try { lettore.pause(); } catch (e) {}
+  if (fineLettura) fineLettura();
+}
+function fermaVoce() { codaVoce++; fermaAudio(); if (S.stato === "parla" || S.stato === "elaborazione" && !S.occupato) impostaStato("inattivo"); }
 
 /* ---------------------------------------------------------------
    Ascolto: microfono
@@ -880,7 +972,7 @@ function ottieniContestoAudio() {
 $("#btn-mic").onclick = () => {
   sbloccaAudio();
   if (S.ascoltando) { fermaAscolto(true); return; }
-  if (S.stato === "parla") fermaVoce();
+  fermaVoce();
   avviaAscolto();
 };
 $("#nucleo").onclick = () => $("#btn-mic").click();
