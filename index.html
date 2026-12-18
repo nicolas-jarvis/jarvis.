@@ -211,6 +211,40 @@ select.campo option{color:var(--testo);background:#061423}
 
 #velo{position:fixed;inset:0;z-index:14;background:rgba(0,0,0,.6)}
 
+/* ---------- Standby ---------- */
+#standby{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;
+  animation:sbEntra 1.2s ease}
+#standby-nucleo{width:min(42vw,42vh);height:min(42vw,42vh)}
+.sb-ora{font-family:var(--titolo);font-weight:400;font-size:clamp(44px,9vw,96px);letter-spacing:.12em;color:rgba(166,241,255,.55);
+  text-shadow:0 0 30px rgba(57,213,255,.35);margin-top:10px}
+.sb-data{font-family:var(--titolo);font-size:12px;letter-spacing:.45em;color:rgba(127,182,201,.6);text-transform:uppercase;margin-top:6px}
+.sb-aiuto{position:absolute;left:0;right:0;padding:0 20px;text-align:center;line-height:1.6;bottom:calc(40px + var(--sa-bot));font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:rgba(127,182,201,.45)}
+.sb-orecchio{position:absolute;bottom:calc(70px + var(--sa-bot));display:flex;gap:4px;align-items:flex-end;height:18px;opacity:.6}
+.sb-orecchio i{width:3px;background:var(--c);height:2px;transition:height .08s}
+.sb-orecchio.spento{display:none}
+@keyframes sbEntra{from{opacity:0}}
+#cinema{position:fixed;inset:0;z-index:60;width:100vw;height:100vh;pointer-events:none}
+/* spegnimento tipo vecchio monitor */
+#app.spegni{animation:spegni .7s cubic-bezier(.6,0,.9,.4) forwards}
+@keyframes spegni{40%{transform:scale(1,.006);filter:brightness(3)}70%{transform:scale(.2,.003);filter:brightness(5)}100%{transform:scale(0,0);opacity:0}}
+/* ingresso dei pannelli dopo il risveglio */
+#app.risveglio header{animation:daAlto .9s cubic-bezier(.2,.8,.2,1) both}
+#app.risveglio #pannello-sistema{animation:daSinistra 1s .15s cubic-bezier(.2,.8,.2,1) both}
+#app.risveglio #pannello-memoria{animation:daDestra 1s .15s cubic-bezier(.2,.8,.2,1) both}
+#app.risveglio #nucleo-box{animation:esplodi 1.1s cubic-bezier(.2,.8,.2,1) both}
+#app.risveglio #registro-box{animation:daBasso 1s .3s cubic-bezier(.2,.8,.2,1) both}
+#app.risveglio .dato{animation:lampeggia .9s .5s steps(6) both}
+@keyframes daAlto{from{transform:translateY(-120%);opacity:0}}
+@keyframes daSinistra{from{transform:translateX(-120%) skewX(8deg);opacity:0;filter:blur(6px)}}
+@keyframes daDestra{from{transform:translateX(120%) skewX(-8deg);opacity:0;filter:blur(6px)}}
+@keyframes daBasso{from{transform:translateY(60px);opacity:0;filter:blur(4px)}}
+@keyframes esplodi{from{transform:scale(.2);opacity:0;filter:brightness(4) blur(4px)}}
+@keyframes lampeggia{0%,40%,80%{opacity:0}20%,60%,100%{opacity:1}}
+@media (max-width:980px){ #app.risveglio #pannello-sistema,#app.risveglio #pannello-memoria{animation:none} }
+#nucleo-box.attenzione::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;border:2px solid var(--c);border-radius:50%;
+  transform:translate(-50%,-50%);animation:onda 1s ease-out forwards;pointer-events:none}
+@keyframes onda{to{width:120%;height:220%;opacity:0;border-width:1px}}
+
 ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:var(--c-dim)}::-webkit-scrollbar-track{background:transparent}
 
 /* ---------- Telefono e tablet ---------- */
@@ -272,6 +306,7 @@ select.campo option{color:var(--testo);background:#061423}
     <div id="orologio"><div class="ora">--:--:--</div><div class="data">—</div></div>
     <div class="destra">
       <div class="spia" id="spia-rete"><i></i><span>ONLINE</span></div>
+      <button class="icona-btn" id="btn-standby" title="Standby: batti le mani due volte per svegliarmi">⏻</button>
       <button class="icona-btn solo-mobile" id="apri-memoria" aria-label="Memoria">MEM</button>
     </div>
   </header>
@@ -306,6 +341,12 @@ select.campo option{color:var(--testo);background:#061423}
             </select>
           </div>
           <div class="interruttore"><span>Risposte a voce</span><input type="checkbox" id="opt-voce" checked><label for="opt-voce"></label></div>
+          <div class="interruttore"><span>Battimani 👏👏<br><small style="opacity:.7">sveglia Jarvis battendo le mani</small></span><input type="checkbox" id="opt-battimani"><label for="opt-battimani"></label></div>
+          <select id="scelta-sensibilita" class="campo" style="margin-bottom:6px">
+            <option value="bassa">Sensibilità mani: bassa (stanza rumorosa)</option>
+            <option value="media">Sensibilità mani: media</option>
+            <option value="alta">Sensibilità mani: alta (stanza silenziosa)</option>
+          </select>
           <div class="interruttore"><span>Ragionamento profondo<br><small style="opacity:.7">più intelligente ma più lento</small></span><input type="checkbox" id="opt-profondo"><label for="opt-profondo"></label></div>
           <div class="interruttore"><span>Leggi anche le risposte scritte</span><input type="checkbox" id="opt-leggi-tutto"><label for="opt-leggi-tutto"></label></div>
 
@@ -360,6 +401,18 @@ select.campo option{color:var(--testo);background:#061423}
   </main>
 </div>
 <div id="velo" class="nascosto"></div>
+
+<!-- ======== STANDBY ======== -->
+<div id="standby" class="nascosto">
+  <canvas id="standby-nucleo"></canvas>
+  <div class="sb-ora">--:--</div>
+  <div class="sb-data">—</div>
+  <div class="sb-aiuto" id="sb-aiuto">👏👏 batti le mani due volte · oppure tocca lo schermo</div>
+  <div class="sb-orecchio" id="sb-orecchio"><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+
+<!-- ======== ANIMAZIONE DI RISVEGLIO ======== -->
+<canvas id="cinema" class="nascosto"></canvas>
 <div id="notifiche"></div>
 
 <script>
@@ -422,6 +475,7 @@ window.addEventListener("load", () => {
   avviaNucleo($("#nucleo"), false);
   avviaNucleo($("#nucleo-login"), true);
   preparaVoci();
+  preparaBattimani();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   aggiornaRete();
   window.addEventListener("online", aggiornaRete);
@@ -465,7 +519,7 @@ async function entra(conSaluto) {
   const avvio = $("#avvio"), out = $("#avvio-testo");
   avvio.classList.remove("nascosto"); avvio.style.opacity = 1; out.textContent = "";
   const riga = async (t, attesa = 260) => { out.textContent += t + "\n"; await pausa(attesa); };
-  await riga("› AVVIO SISTEMI J.A.R.V.I.S. v5.0");
+  await riga("› AVVIO SISTEMI J.A.R.V.I.S. v6.0");
   await riga("› CONNESSIONE AL CERVELLO ..........", 100);
 
   let stato, storia, ricordi;
@@ -504,6 +558,8 @@ async function entra(conSaluto) {
     if (m.ruolo === "separatore") aggiungiSeparatore();
     else aggiungiMessaggio(m.ruolo === "utente" ? "utente" : "jarvis", m.testo, m.data ? m.data.slice(-5) : "");
   });
+  avviaBattimaniSePossibile();
+  registraAttivita();
   const saluto = salutoOra() + (S.nome ? ", " + S.nome : "") + ". Sono operativo. Come posso aiutarti?";
   aggiungiMessaggio("jarvis", saluto);
   if (conSaluto && $("#opt-voce").checked) parla(saluto, salutoInglese());
@@ -529,6 +585,8 @@ async function esci(silenzioso) {
   if (!silenzioso && S.token) { try { await api("logout"); } catch (e) {} }
   S.token = null; scrivi("jarvis_token", null);
   fermaTutto();
+  Battimani.ferma();
+  S.standby = false; $("#standby").classList.add("nascosto");
   mostraLogin(silenzioso ? "Sessione scaduta: inserisci la password." : "");
 }
 $("#btn-esci").onclick = () => { if (confirm("Vuoi uscire da Jarvis su questo dispositivo?")) esci(false); };
@@ -560,6 +618,11 @@ async function invia({ testo, audio, modalita }) {
   if (S.azione && testo && (PAROLE_SI.test(testo) || PAROLE_NO.test(testo))) {
     aggiungiMessaggio("utente", testo);
     if (PAROLE_SI.test(testo)) confermaAzione(modalita === "voce"); else annullaAzione(modalita === "voce");
+    return;
+  }
+  if (testo && /^\s*(jarvis,?\s*)?(vai in |entra in |modalità )?(standby|stand-by|stand by)\b|^\s*(vai a )?dormire\b/i.test(testo)) {
+    aggiungiMessaggio("utente", testo);
+    entraStandby(false);
     return;
   }
   if (modalita === "voce" && testo && PAROLE_STOP.test(testo)) {
@@ -832,10 +895,8 @@ function preparaVoci() {
     voci.sort((a, b) => punteggio(b) - punteggio(a));
     const opt = (v, t) => '<option value="' + v + '">' + escapeHtml(t) + '</option>';
     sel.innerHTML =
-      '<optgroup label="Kokoro · inglese (gratis, illimitata, sul dispositivo)">' + VOCI_KOKORO.map(v => opt("kk:" + v[0], v[1])).join("") + '</optgroup>' +
-      '<optgroup label="Voci AI Google · italiano · uomo">' + VOCI_AI.filter(v => v[2] === "m").map(v => opt("ai:" + v[0], v[0] + " · " + v[1])).join("") + '</optgroup>' +
-      '<optgroup label="Voci AI Google · italiano · donna">' + VOCI_AI.filter(v => v[2] === "f").map(v => opt("ai:" + v[0], v[0] + " · " + v[1])).join("") + '</optgroup>' +
-      '<optgroup label="Voci del dispositivo (immediate)">' + (voci.length ? voci.map(v => opt("dev:" + v.name, v.name)).join("") : opt("dev:", "Voce italiana predefinita")) + '</optgroup>';
+      '<optgroup label="Inglese britannico">' + VOCI_KOKORO.filter(v => v[2] === "uk").map(v => opt("kk:" + v[0], v[1])).join("") + '</optgroup>' +
+      '<optgroup label="Inglese americano">' + VOCI_KOKORO.filter(v => v[2] === "us").map(v => opt("kk:" + v[0], v[1])).join("") + '</optgroup>';
     if (leggi("jarvis_voce_versione") !== "kokoro1") { scrivi("jarvis_voce_scelta", VOCE_PREDEFINITA); scrivi("jarvis_voce_versione", "kokoro1"); }
     const salvata = leggi("jarvis_voce_scelta") || VOCE_PREDEFINITA;
     sel.value = salvata;
@@ -1328,12 +1389,13 @@ function avviaNucleo(canvas, compatto) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (!compatto) {
       // il nucleo resta sempre perfettamente rotondo
-      const box = canvas.parentElement.getBoundingClientRect();
-      const lato = Math.floor(Math.min(box.width, box.height));
+      // misure "vere" del riquadro (non deformate dalle animazioni)
+      const box = canvas.parentElement;
+      const lato = Math.floor(Math.min(box.clientWidth, box.clientHeight));
       if (lato > 0) { canvas.style.width = lato + "px"; canvas.style.height = lato + "px"; }
     }
-    const r = canvas.getBoundingClientRect();
-    if (r.width) { canvas.width = r.width * dpr; canvas.height = r.height * dpr; }
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (w) { canvas.width = w * dpr; canvas.height = h * dpr; }
   }
   window.addEventListener("resize", dimensiona);
   if (window.ResizeObserver) new ResizeObserver(dimensiona).observe(compatto ? canvas : canvas.parentElement);
@@ -1436,6 +1498,8 @@ function avviaOrologio() {
     const d = new Date();
     $("#orologio .ora").textContent = p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
     $("#orologio .data").textContent = giorni[d.getDay()] + " " + d.getDate() + " " + mesi[d.getMonth()] + " " + d.getFullYear();
+    $(".sb-ora").textContent = p(d.getHours()) + ":" + p(d.getMinutes());
+    $(".sb-data").textContent = $("#orologio .data").textContent;
     const s = Math.floor((Date.now() - S.inizioSessione) / 1000);
     $("#sessione").textContent = p(Math.floor(s / 3600)) + ":" + p(Math.floor(s / 60) % 60) + ":" + p(s % 60);
     $("#x1").textContent = (97 + Math.random() * 2.5).toFixed(1) + "%";
@@ -1482,6 +1546,433 @@ function chiudiPannelli() { document.querySelectorAll("aside").forEach(a => a.cl
 $("#apri-sistema").onclick = () => apriPannello("#pannello-sistema");
 $("#apri-memoria").onclick = () => apriPannello("#pannello-memoria");
 $("#velo").onclick = chiudiPannelli;
+
+
+/* =====================================================================
+   STANDBY, BATTIMANI E ANIMAZIONE DI RISVEGLIO
+   ===================================================================== */
+
+/* ---------- Effetti sonori (creati al momento, niente file) ---------- */
+const Suoni = {
+  ctx() { const c = ottieniContestoAudio(); return c && c.state === "running" ? c : null; },
+  rumore(c, durata) {
+    const b = c.createBuffer(1, c.sampleRate * durata, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = c.createBufferSource(); s.buffer = b; return s;
+  },
+  inviluppo(c, g, t0, a, picco, dec) {
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(picco, t0 + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + dec);
+  },
+  accensione() {
+    const c = this.ctx(); if (!c) return;
+    const t = c.currentTime + 0.02, uscita = c.createGain(); uscita.gain.value = 0.55; uscita.connect(c.destination);
+    // colpo profondo
+    const o1 = c.createOscillator(), g1 = c.createGain(); o1.type = "sine";
+    o1.frequency.setValueAtTime(70, t); o1.frequency.exponentialRampToValueAtTime(28, t + 1.4);
+    this.inviluppo(c, g1, t, 0.02, 0.9, 1.5); o1.connect(g1).connect(uscita); o1.start(t); o1.stop(t + 1.6);
+    const n1 = this.rumore(c, 1.2), f1 = c.createBiquadFilter(), gn = c.createGain();
+    f1.type = "lowpass"; f1.frequency.setValueAtTime(900, t); f1.frequency.exponentialRampToValueAtTime(80, t + 1);
+    this.inviluppo(c, gn, t, 0.01, 0.5, 1.0); n1.connect(f1).connect(gn).connect(uscita); n1.start(t);
+    // carica che sale
+    const o2 = c.createOscillator(), f2 = c.createBiquadFilter(), g2 = c.createGain(); o2.type = "sawtooth";
+    o2.frequency.setValueAtTime(70, t + 0.2); o2.frequency.exponentialRampToValueAtTime(520, t + 2.0);
+    f2.type = "lowpass"; f2.Q.value = 8; f2.frequency.setValueAtTime(200, t + 0.2); f2.frequency.exponentialRampToValueAtTime(4200, t + 2.0);
+    g2.gain.setValueAtTime(0.0001, t + 0.2); g2.gain.exponentialRampToValueAtTime(0.14, t + 1.8); g2.gain.exponentialRampToValueAtTime(0.0001, t + 2.25);
+    o2.connect(f2).connect(g2).connect(uscita); o2.start(t + 0.2); o2.stop(t + 2.3);
+    // soffio
+    const n2 = this.rumore(c, 2), f3 = c.createBiquadFilter(), g3 = c.createGain();
+    f3.type = "bandpass"; f3.Q.value = 1.2; f3.frequency.setValueAtTime(300, t + 0.3); f3.frequency.exponentialRampToValueAtTime(6000, t + 2.1);
+    g3.gain.setValueAtTime(0.0001, t + 0.3); g3.gain.exponentialRampToValueAtTime(0.25, t + 1.9); g3.gain.exponentialRampToValueAtTime(0.0001, t + 2.3);
+    n2.connect(f3).connect(g3).connect(uscita); n2.start(t + 0.3);
+    // scintillio finale
+    [880, 1318.5, 1760, 2637].forEach((fr, i) => {
+      const o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.value = fr;
+      this.inviluppo(c, g, t + 2.15 + i * 0.05, 0.01, 0.12 / (i + 1), 1.6); o.connect(g).connect(uscita); o.start(t + 2.1); o.stop(t + 4);
+    });
+    // bip dell'interfaccia
+    [2.6, 2.75, 2.9, 3.3, 3.45].forEach((dt, i) => this.bip(t + dt, 1800 + i * 350, uscita));
+  },
+  bip(t, fr, uscita) {
+    const c = this.ctx(); if (!c) return;
+    const o = c.createOscillator(), g = c.createGain(); o.type = "square"; o.frequency.value = fr;
+    this.inviluppo(c, g, t, 0.003, 0.05, 0.06); o.connect(g).connect(uscita || c.destination); o.start(t); o.stop(t + 0.1);
+  },
+  attenzione() {
+    const c = this.ctx(); if (!c) return;
+    const t = c.currentTime + 0.01;
+    [1200, 1800].forEach((fr, i) => this.bip(t + i * 0.09, fr));
+  },
+  spegnimento() {
+    const c = this.ctx(); if (!c) return;
+    const t = c.currentTime + 0.01, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(600, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.9);
+    f.type = "lowpass"; f.frequency.setValueAtTime(3000, t); f.frequency.exponentialRampToValueAtTime(100, t + 0.9);
+    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 1);
+    o.connect(f).connect(g).connect(c.destination); o.start(t); o.stop(t + 1.05);
+  }
+};
+
+/* ---------- Riconoscimento del doppio battito di mani ---------- */
+const Battimani = {
+  attivo: false, stream: null, nodi: null, fondo: 0.01, ultimoRms: 0, verifica: null, colpi: [], timer: null, livello: 0,
+  soglia() { return { bassa: 0.09, media: 0.05, alta: 0.028 }[$("#scelta-sensibilita").value] || 0.05; },
+  async avvia() {
+    if (this.attivo) return true;
+    const ctx = ottieniContestoAudio();
+    if (!ctx || !navigator.mediaDevices) return false;
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    } catch (e) { notifica("BATTIMANI", "Non posso usare il microfono: consenti l'accesso per svegliarmi con le mani."); return false; }
+    const src = ctx.createMediaStreamSource(this.stream), proc = ctx.createScriptProcessor(1024, 1, 1);
+    const muto = ctx.createGain(); muto.gain.value = 0;
+    proc.onaudioprocess = e => this.analizza(e.inputBuffer.getChannelData(0), ctx.sampleRate);
+    src.connect(proc); proc.connect(muto); muto.connect(ctx.destination);
+    this.nodi = { src, proc, muto };
+    this.attivo = true;
+    return true;
+  },
+  ferma() {
+    if (!this.attivo) return;
+    try { this.nodi.proc.disconnect(); this.nodi.src.disconnect(); this.nodi.muto.disconnect(); } catch (e) {}
+    this.stream.getTracks().forEach(t => t.stop());
+    this.attivo = false; this.stream = null; this.nodi = null;
+  },
+  analizza(d, freq) {
+    // si analizza a pezzetti di ~5 ms per cogliere l'inizio esatto del battito
+    for (let i = 0; i + 256 <= d.length; i += 256) this.blocco(d.subarray(i, i + 256), freq);
+  },
+  blocco(d, freq) {
+    let e = 0, hp = 0, picco = 0, prec = d[0];
+    for (let i = 0; i < d.length; i++) {
+      const x = d[i], dx = x - prec; prec = x;
+      e += x * x; hp += dx * dx;
+      const a = x < 0 ? -x : x; if (a > picco) picco = a;
+    }
+    const rms = Math.sqrt(e / d.length);
+    const acuti = (hp / (e + 1e-9)) * (freq / 48000);    // i battiti di mani hanno molti suoni acuti, la voce no
+    this.livello = rms;
+    const occupato = S.stato === "parla" || S.ascoltando || $("#cinema").classList.contains("nascosto") === false;
+    if (this.verifica) {
+      // un battito si spegne subito: la musica o la voce no
+      if (++this.verifica.blocchi >= 16) {
+        if (rms < this.verifica.rms * 0.5 && !occupato) this.colpo(performance.now());
+        this.verifica = null;
+      }
+    } else if (!occupato && rms > Math.max(this.soglia(), this.fondo * 7) && picco > this.soglia() * 4 && acuti > 0.1 && rms > this.ultimoRms * 3) {
+      this.verifica = { rms, blocchi: 0 };
+    }
+    if (!this.verifica) this.fondo = this.fondo * 0.97 + Math.min(rms, this.fondo * 3 + 0.001) * 0.03;
+    this.ultimoRms = rms;
+  },
+  colpo(t) {
+    if (S.standby) pulsaStandby();
+    // durante un applauso o una musica ritmata si ignora tutto finché non torna il silenzio
+    if (t < (this.bloccoFino || 0)) { this.bloccoFino = t + 800; return; }
+    this.colpi = this.colpi.filter(x => t - x < 1500);
+    this.colpi.push(t);
+    clearTimeout(this.timer);
+    const n = this.colpi.length;
+    if (n >= 3) { this.colpi = []; this.bloccoFino = t + 800; return; }
+    if (n >= 2) {
+      const gap = this.colpi[n - 1] - this.colpi[n - 2];
+      if (gap > 140 && gap < 750) {
+        // aspetta un attimo: se arriva un terzo colpo è un applauso o musica, non un comando
+        this.timer = setTimeout(() => {
+          if (this.colpi.length === n) { this.colpi = []; doppioBattito(); }
+          else this.colpi = [];
+        }, 450);
+      }
+    }
+  }
+};
+
+function doppioBattito() {
+  if (S.standby) risveglia(); else attenzione();
+}
+
+/* ---------- Standby ---------- */
+let timerInattivita = null;
+function registraAttivita() {
+  clearTimeout(timerInattivita);
+  if (!$("#opt-battimani").checked || IOS || !S.token) return;
+  timerInattivita = setTimeout(() => { if (!S.standby && !S.occupato && !S.ascoltando && S.stato === "inattivo") entraStandby(true); }, 10 * 60000);
+}
+["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, registraAttivita, { passive: true }));
+
+function entraStandby(silenzioso) {
+  if (S.standby || !S.token) return;
+  fermaTutto();
+  chiudiPannelli();
+  if (!silenzioso && $("#opt-voce").checked) parla("Vado in standby. Batti le mani quando hai bisogno di me.", "Going to standby. Clap twice when you need me.");
+  setTimeout(() => {
+    Suoni.spegnimento();
+    $("#app").classList.add("spegni");
+    setTimeout(() => {
+      S.standby = true;
+      $("#app").classList.add("nascosto"); $("#app").classList.remove("spegni");
+      $("#standby").classList.remove("nascosto");
+      $("#sb-orecchio").classList.toggle("spento", !Battimani.attivo);
+      $("#sb-aiuto").textContent = Battimani.attivo ? "👏👏 batti le mani due volte · oppure tocca lo schermo" : "tocca lo schermo per svegliarmi";
+    }, 750);
+  }, silenzioso ? 0 : 2600);
+}
+$("#btn-standby").onclick = () => { sbloccaAudio(); entraStandby(false); };
+$("#standby").addEventListener("pointerdown", () => { sbloccaAudio(); if (!Battimani.attivo && $("#opt-battimani").checked) Battimani.avvia(); risveglia(); });
+document.addEventListener("keydown", e => { if (S.standby && (e.key === " " || e.key === "Enter")) { e.preventDefault(); risveglia(); } });
+
+function pulsaStandby() {
+  const el = $("#standby-nucleo"); el.style.transition = "none"; el.style.filter = "brightness(2.2)";
+  requestAnimationFrame(() => { el.style.transition = "filter .6s"; el.style.filter = ""; });
+}
+
+// piccolo nucleo che "respira" in standby + indicatore del microfono
+(function animaStandby() {
+  const cv = $("#standby-nucleo"), g = cv.getContext("2d");
+  const barre = document.querySelectorAll("#sb-orecchio i");
+  let t = 0;
+  function frame() {
+    requestAnimationFrame(frame);
+    if (!S.standby) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth * dpr;
+    if (cv.width !== w) { cv.width = w; cv.height = w; }
+    t += 0.016;
+    const W = cv.width, c = W / 2, R = W / 2 * 0.9, resp = 0.5 + 0.5 * Math.sin(t * 1.1);
+    g.clearRect(0, 0, W, W);
+    const al = g.createRadialGradient(c, c, 0, c, c, R * 0.6);
+    al.addColorStop(0, `rgba(57,213,255,${0.18 + resp * 0.15})`); al.addColorStop(1, "rgba(57,213,255,0)");
+    g.fillStyle = al; g.beginPath(); g.arc(c, c, R * 0.6, 0, 7); g.fill();
+    g.lineWidth = Math.max(1, R * 0.008);
+    for (let k = 0; k < 3; k++) {
+      g.strokeStyle = `rgba(57,213,255,${0.12 + resp * 0.1})`;
+      g.beginPath(); g.arc(c, c, R * (0.45 + k * 0.17), t * (0.15 + k * 0.05) * (k % 2 ? -1 : 1), t * (0.15 + k * 0.05) * (k % 2 ? -1 : 1) + 4.2); g.stroke();
+    }
+    const cuore = g.createRadialGradient(c, c, 0, c, c, R * 0.12);
+    cuore.addColorStop(0, `rgba(220,250,255,${0.35 + resp * 0.3})`); cuore.addColorStop(1, "rgba(57,213,255,0)");
+    g.fillStyle = cuore; g.beginPath(); g.arc(c, c, R * 0.12, 0, 7); g.fill();
+    const lv = Math.min(1, Battimani.livello * 12);
+    barre.forEach((b, i) => b.style.height = (2 + lv * 16 * (0.5 + 0.5 * Math.sin(t * 20 + i * 1.7))) + "px");
+  }
+  frame();
+})();
+
+/* ---------- Animazione cinematografica di risveglio ---------- */
+function risveglia() {
+  if (!S.standby || S.risvegliando) return;
+  S.risvegliando = true;
+  $("#standby").classList.add("nascosto");
+  Suoni.accensione();
+  animazioneCinema(() => {
+    S.standby = false; S.risvegliando = false;
+    const app = $("#app");
+    app.classList.remove("nascosto"); app.classList.add("risveglio");
+    setTimeout(() => app.classList.remove("risveglio"), 1600);
+    dopoRisveglio();
+  });
+}
+
+async function dopoRisveglio() {
+  registraAttivita();
+  const d = new Date(), h = d.getHours(), m = d.getMinutes();
+  const oraEn = ((h % 12) || 12) + (m ? ":" + String(m).padStart(2, "0") : "") + (h < 12 ? " a.m." : " p.m.");
+  const it = "Bentornato" + (S.nome ? ", " + S.nome : "") + ". Tutti i sistemi sono operativi. Sono le " + h + ":" + String(m).padStart(2, "0") + ".";
+  const en = "Welcome back" + (S.nome ? ", " + S.nome : "") + ". All systems are online. It's " + oraEn + " How can I help?";
+  aggiungiMessaggio("jarvis", it);
+  if ($("#opt-voce").checked) await parla(it, en);
+  if (!S.standby) avviaAscolto();
+}
+
+// Jarvis è già sveglio: breve segnale e ascolto
+async function attenzione() {
+  if (S.occupato || S.ascoltando) return;
+  registraAttivita();
+  Suoni.attenzione();
+  const box = $("#nucleo-box"); box.classList.remove("attenzione"); void box.offsetWidth; box.classList.add("attenzione");
+  S.livello = 1;
+  if ($("#opt-voce").checked) await parla("Sì?", "Yes" + (S.nome ? ", " + S.nome : "") + "?");
+  avviaAscolto();
+}
+
+function animazioneCinema(fine) {
+  const cv = $("#cinema"), g = cv.getContext("2d");
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  cv.classList.remove("nascosto"); cv.style.opacity = 1; cv.style.transition = "";
+  const W = cv.width, H = cv.height, cx = W / 2, cy = H * 0.42, R = Math.min(W * 0.3, H * 0.27), U = Math.min(W, H) / 1000;
+  const DUR = 4.4, inizio = performance.now();
+  const COL = a => `rgba(57,213,255,${a})`, BIANCO = a => `rgba(230,252,255,${a})`;
+  const ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  const fase = (t, a, b) => ease((t - a) / (b - a));
+  const CAR = "ABCDEF0123456789#$%&@*+=<>/\\";
+  const titolo = "J.A.R.V.I.S.", saluto = ("BENTORNATO" + (S.nome ? ", " + S.nome : "")).toUpperCase();
+  const righeSx = ["NUCLEO ENERGETICO ........ OK", "RETE NEURALE ............. OK", "MEMORIA ...... " + (S.ricordi.length || 0) + " RICORDI", "VOCE ................ KOKORO", "SENSORI ............ ATTIVI"];
+  const righeDx = ["CONNESSIONE CERVELLO", "PROTOCOLLI DI SICUREZZA", "COMPUTER " + ($("#d-pc").textContent || "—"), "RICERCA WEB " + ($("#d-ricerca").textContent || "—"), "TUTTI I SISTEMI OPERATIVI"];
+  const decodifica = (testo, t, t0, durata) => {
+    let out = "";
+    for (let i = 0; i < testo.length; i++) {
+      const tc = t0 + durata * (i / testo.length);
+      out += t >= tc || testo[i] === " " ? testo[i] : (t > t0 - 0.3 ? CAR[(Math.random() * CAR.length) | 0] : " ");
+    }
+    return out;
+  };
+  const esagoni = [];
+  const passo = 46 * U * 1.6;
+  for (let y = -passo; y < H + passo; y += passo * 0.866) for (let x = -passo, r = Math.round(y / (passo * 0.866)); x < W + passo; x += passo) {
+    const px = x + (r % 2 ? passo / 2 : 0);
+    esagoni.push([px, y, Math.hypot(px - cx, y - cy)]);
+  }
+  const maxDist = Math.hypot(cx, cy);
+  let bipFatti = 0;
+
+  function frame(ora) {
+    const t = (ora - inizio) / 1000;
+    g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+
+    // griglia esagonale che si accende dal centro
+    const raggioGriglia = fase(t, 0.5, 2.4) * maxDist;
+    g.lineWidth = 1 * U * 1.5;
+    esagoni.forEach(([x, y, d]) => {
+      if (d > raggioGriglia) return;
+      const bordo = Math.max(0, 1 - (raggioGriglia - d) / (220 * U));
+      const a = 0.05 + bordo * 0.35;
+      g.strokeStyle = COL(a * (1 - fase(t, 3.6, 4.3)));
+      g.beginPath();
+      for (let k = 0; k <= 6; k++) { const an = Math.PI / 3 * k + Math.PI / 6, rr = passo * 0.5; k ? g.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr) : g.moveTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); }
+      g.stroke();
+    });
+
+    // lampo centrale
+    if (t < 0.6) {
+      const a = 1 - t / 0.6, lampo = g.createRadialGradient(cx, cy, 0, cx, cy, R * (0.3 + t * 3));
+      lampo.addColorStop(0, BIANCO(a)); lampo.addColorStop(0.3, COL(a * 0.6)); lampo.addColorStop(1, COL(0));
+      g.fillStyle = lampo; g.fillRect(0, 0, W, H);
+    }
+    // onde d'urto
+    [0.05, 0.4, 0.8].forEach(t0 => {
+      const k = (t - t0) / 1.3; if (k < 0 || k > 1) return;
+      g.strokeStyle = COL((1 - k) * 0.8); g.lineWidth = (6 - k * 5) * U * 2;
+      g.beginPath(); g.arc(cx, cy, k * maxDist * 0.9, 0, 7); g.stroke();
+    });
+
+    // radar che gira
+    if (t > 1 && t < 3.6) {
+      const a = Math.min(1, (t - 1) / 0.4) * (1 - fase(t, 3.2, 3.6)), ang = (t - 1) * 3.2;
+      g.save(); g.translate(cx, cy); g.rotate(ang);
+      const sp = g.createLinearGradient(0, 0, R * 1.6, 0); sp.addColorStop(0, COL(0.25 * a)); sp.addColorStop(1, COL(0));
+      g.fillStyle = sp; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R * 1.6, -0.5, 0); g.closePath(); g.fill();
+      g.restore();
+    }
+
+    // nucleo che si assembla
+    const usc = 1 - fase(t, 3.7, 4.3);
+    const anelli = [
+      { r: 1.0, t0: 0.35, segmenti: 3, lung: 1.4, sp: 3.2, vel: 0.4 },
+      { r: 0.86, t0: 0.6, segmenti: 6, lung: 0.7, sp: 1.2, vel: -0.9 },
+      { r: 0.7, t0: 0.85, segmenti: 1, lung: 6.2, sp: 0.8, vel: 0.2, tratteggio: true },
+      { r: 0.55, t0: 1.1, segmenti: 2, lung: 2.2, sp: 4.5, vel: 1.6 },
+      { r: 0.4, t0: 1.35, segmenti: 4, lung: 1.1, sp: 2.4, vel: -1.2 }
+    ];
+    anelli.forEach(a => {
+      const k = fase(t, a.t0, a.t0 + 0.9); if (k <= 0) return;
+      const rot = (1 - k) * 4 * Math.sign(a.vel) + t * a.vel;
+      g.strokeStyle = COL(0.85 * k * usc); g.lineWidth = a.sp * U * 3;
+      if (a.tratteggio) g.setLineDash([10 * U * 2, 8 * U * 2]);
+      for (let sgm = 0; sgm < a.segmenti; sgm++) {
+        const ini = rot + sgm * (Math.PI * 2 / a.segmenti);
+        g.beginPath(); g.arc(cx, cy, R * a.r * (0.6 + 0.4 * k), ini, ini + a.lung * k); g.stroke();
+      }
+      g.setLineDash([]);
+    });
+    // tacche esterne che si disegnano in giro
+    const kt = fase(t, 0.5, 1.8);
+    for (let i = 0; i < 180 * kt; i++) {
+      const an = i / 180 * Math.PI * 2 - Math.PI / 2, lungo = i % 15 === 0, l = (lungo ? 26 : 10) * U * 1.6;
+      g.strokeStyle = COL((lungo ? 0.9 : 0.4) * usc); g.lineWidth = (lungo ? 2.5 : 1.2) * U * 1.5;
+      g.beginPath(); g.moveTo(cx + Math.cos(an) * (R * 1.12), cy + Math.sin(an) * (R * 1.12));
+      g.lineTo(cx + Math.cos(an) * (R * 1.12 + l), cy + Math.sin(an) * (R * 1.12 + l)); g.stroke();
+    }
+    // cuore che si accende
+    const kc = fase(t, 0.2, 1.6), puls = 1 + 0.06 * Math.sin(t * 9);
+    const cuore = g.createRadialGradient(cx, cy, 0, cx, cy, R * 0.32 * kc * puls);
+    cuore.addColorStop(0, BIANCO(0.95 * usc)); cuore.addColorStop(0.35, COL(0.8 * usc)); cuore.addColorStop(1, COL(0));
+    g.fillStyle = cuore; g.beginPath(); g.arc(cx, cy, R * 0.32 * kc * puls, 0, 7); g.fill();
+    // esagono centrale
+    const ke = fase(t, 1.2, 2);
+    if (ke > 0) {
+      g.save(); g.translate(cx, cy); g.rotate(t * 0.6); g.strokeStyle = BIANCO(0.9 * ke * usc); g.lineWidth = 3 * U * 2;
+      g.beginPath(); for (let i = 0; i <= 6; i++) { const an = i / 6 * Math.PI * 2, rr = R * 0.22 * ke; i ? g.lineTo(Math.cos(an) * rr, Math.sin(an) * rr) : g.moveTo(Math.cos(an) * rr, Math.sin(an) * rr); }
+      g.stroke(); g.restore();
+    }
+
+    // scritte
+    g.textAlign = "center"; g.textBaseline = "middle";
+    const fs1 = Math.max(26, 64 * U * 1.2);
+    g.font = `800 ${fs1}px Orbitron, sans-serif`;
+    g.fillStyle = BIANCO(fase(t, 1.9, 2.2) * usc); g.shadowColor = COL(1); g.shadowBlur = 25 * U * 2;
+    const yTitolo = cy + R * 1.3 + fs1;
+    if (t > 1.7) g.fillText(decodifica(titolo, t, 2.0, 0.6).split("").join(String.fromCharCode(8202)), cx, yTitolo);
+    g.font = `400 ${Math.max(13, 22 * U * 1.2)}px Orbitron, sans-serif`;
+    g.fillStyle = COL(fase(t, 2.5, 2.8) * usc);
+    if (t > 2.3) g.fillText(decodifica(saluto, t, 2.6, 0.8), cx, yTitolo + fs1 * 1.05);
+    g.shadowBlur = 0;
+
+    // righe di stato che scorrono ai lati
+    if (W > 700 * dpr) {
+      g.font = `${Math.max(11, 15 * U * 1.2)}px "Share Tech Mono", monospace`;
+      const lh = 26 * U * 1.4;
+      righeSx.forEach((r, i) => {
+        const t0 = 1.4 + i * 0.25; if (t < t0) return;
+        const n = Math.floor((t - t0) * 60); g.textAlign = "left"; g.fillStyle = COL(0.8 * usc);
+        g.fillText(r.slice(0, n), W * 0.05, cy - lh * 2 + i * lh);
+        if (n >= 1 && bipFatti <= i) { bipFatti = i + 1; }
+      });
+      righeDx.forEach((r, i) => {
+        const t0 = 1.6 + i * 0.25; if (t < t0) return;
+        const n = Math.floor((t - t0) * 60); g.textAlign = "right"; g.fillStyle = COL(0.8 * usc);
+        g.fillText(r.slice(0, n), W * 0.95, cy - lh * 2 + i * lh);
+      });
+    }
+
+    // linee di scansione
+    g.fillStyle = "rgba(0,0,0,0.12)";
+    for (let y = 0; y < H; y += 4 * dpr) g.fillRect(0, y, W, dpr);
+
+    if (t < DUR) requestAnimationFrame(frame);
+    else {
+      cv.style.transition = "opacity .5s"; cv.style.opacity = 0;
+      setTimeout(() => { cv.classList.add("nascosto"); cv.style.opacity = 1; }, 520);
+      fine();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Impostazioni ---------- */
+function preparaBattimani() {
+  const salvato = leggi("jarvis_battimani");
+  $("#opt-battimani").checked = salvato === null ? !IOS : salvato === "1";
+  $("#scelta-sensibilita").value = leggi("jarvis_sensibilita") || "media";
+  $("#opt-battimani").onchange = async e => {
+    scrivi("jarvis_battimani", e.target.checked ? "1" : "0");
+    sbloccaAudio();
+    if (e.target.checked) { if (await Battimani.avvia()) notifica("BATTIMANI", "Attivo: batti le mani due volte e ti rispondo."); }
+    else Battimani.ferma();
+    registraAttivita();
+  };
+  $("#scelta-sensibilita").onchange = e => scrivi("jarvis_sensibilita", e.target.value);
+}
+async function avviaBattimaniSePossibile() {
+  if (!$("#opt-battimani").checked) return;
+  const ctx = ottieniContestoAudio();
+  if (ctx && ctx.state !== "running") {
+    // il browser vuole un primo clic prima di usare l'audio
+    const sblocca = () => { document.removeEventListener("pointerdown", sblocca); sbloccaAudio(); Battimani.avvia(); };
+    document.addEventListener("pointerdown", sblocca);
+    return;
+  }
+  Battimani.avvia();
+}
 
 const pausa = ms => new Promise(r => setTimeout(r, ms));
 </script>
