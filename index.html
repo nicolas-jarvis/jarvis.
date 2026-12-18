@@ -169,6 +169,21 @@ select.campo{font-size:13px;padding:9px 10px}
 .msg pre code{background:none;padding:0}
 .msg a{color:var(--c)}
 .msg h3,.msg h4{font-family:var(--titolo);font-size:13px;letter-spacing:.15em;color:var(--c2);margin:10px 0 6px}
+.fonti{margin-top:8px;padding-top:6px;border-top:1px dashed var(--c-faint);font-size:12.5px}
+.fonti b{font-family:var(--mono);font-size:10px;letter-spacing:.25em;color:var(--testo2);font-weight:400;display:block;margin-bottom:3px}
+.fonti a{display:block;color:var(--c);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85;line-height:1.6}
+.fonti a:hover{opacity:1;text-decoration:underline}
+.attrezzi{font-family:var(--mono);font-size:11px;color:var(--testo2);letter-spacing:.05em;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:6px}
+.attrezzi span{border:1px solid var(--c-faint);padding:1px 7px;background:rgba(57,213,255,.05)}
+.msg.azione{max-width:94%;border:1px solid var(--warn);background:rgba(255,181,71,.06);padding:12px 14px;box-shadow:0 0 18px rgba(255,181,71,.15)}
+.msg.azione .intestazione{color:var(--warn)}
+.msg.azione dl{margin:6px 0 10px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.msg.azione dt{font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--testo2);padding-top:2px}
+.msg.azione dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.msg.azione .pulsanti{display:flex;gap:10px}
+.msg.azione .pulsanti .bottone{flex:1;font-size:11px;padding:11px}
+.msg.azione .bottone.conferma{border-color:var(--ok);color:#c9ffef;background:rgba(77,255,195,.12);text-shadow:none}
+.msg.azione.chiusa{opacity:.55;border-color:var(--c-faint);box-shadow:none}
 .leggi{background:none;border:none;color:var(--testo2);font-size:13px;padding:0 4px;opacity:.7}
 .leggi:hover{opacity:1;color:var(--c)}
 .digita i{display:inline-block;width:7px;height:7px;margin-right:5px;background:var(--c);border-radius:50%;animation:salta 1s infinite}
@@ -278,6 +293,7 @@ select.campo{font-size:13px;padding:9px 10px}
           <div class="etichetta">VOCE DI JARVIS</div>
           <select id="scelta-voce" class="campo"></select>
           <div class="interruttore"><span>Risposte a voce</span><input type="checkbox" id="opt-voce" checked><label for="opt-voce"></label></div>
+          <div class="interruttore"><span>Ragionamento profondo<br><small style="opacity:.7">più intelligente ma più lento</small></span><input type="checkbox" id="opt-profondo"><label for="opt-profondo"></label></div>
           <div class="interruttore"><span>Leggi anche le risposte scritte</span><input type="checkbox" id="opt-leggi-tutto"><label for="opt-leggi-tutto"></label></div>
 
           <div class="bottoni-sistema">
@@ -355,6 +371,7 @@ const S = {
   latenze: [],
   inizioSessione: Date.now(),
   ricordi: [],
+  azione: null,
   nMsg: 0
 };
 
@@ -368,11 +385,14 @@ async function api(azione, dati = {}) {
   if (!SERVER || SERVER.indexOf("INCOLLA") === 0) throw new Error("Manca l'indirizzo del cervello nel file config.js");
   const corpo = Object.assign({ azione, token: S.token }, dati);
   let r;
+  const ctrl = window.AbortController ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), azione === "chat" ? 180000 : 60000) : null;
   try {
-    r = await fetch(SERVER, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(corpo), redirect: "follow" });
+    r = await fetch(SERVER, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(corpo), redirect: "follow", signal: ctrl ? ctrl.signal : undefined });
   } catch (e) {
+    if (e && e.name === "AbortError") throw new Error("Il cervello ci sta mettendo troppo. Riprova tra poco (o disattiva il ragionamento profondo).");
     throw new Error("Non riesco a raggiungere il cervello. Controlla la connessione.");
-  }
+  } finally { if (timer) clearTimeout(timer); }
   let j;
   try { j = await r.json(); } catch (e) { throw new Error("Il cervello ha risposto in modo strano (codice " + r.status + "). Hai pubblicato lo script con accesso 'Chiunque'?"); }
   if (!j.ok && j.errore === "non_autorizzato") { esci(true); throw new Error("Sessione scaduta: inserisci di nuovo la password."); }
@@ -395,6 +415,7 @@ window.addEventListener("load", () => {
   $("#d-voce-in").textContent = USA_WEBSPEECH ? "BROWSER" : "GEMINI";
   $("#opt-voce").checked = leggi("jarvis_voce") !== "0";
   $("#opt-leggi-tutto").checked = leggi("jarvis_leggi_tutto") === "1";
+  $("#opt-profondo").checked = leggi("jarvis_profondo") === "1";
   if (S.token) entra(false); else mostraLogin();
 });
 
@@ -430,7 +451,7 @@ async function entra(conSaluto) {
   const avvio = $("#avvio"), out = $("#avvio-testo");
   avvio.classList.remove("nascosto"); avvio.style.opacity = 1; out.textContent = "";
   const riga = async (t, attesa = 260) => { out.textContent += t + "\n"; await pausa(attesa); };
-  await riga("› AVVIO SISTEMI J.A.R.V.I.S. v1.0");
+  await riga("› AVVIO SISTEMI J.A.R.V.I.S. v2.0");
   await riga("› CONNESSIONE AL CERVELLO ..........", 100);
 
   let stato, storia, ricordi;
@@ -447,6 +468,7 @@ async function entra(conSaluto) {
   await riga("› CERVELLO DI RISERVA: " + (stato.riserva ? "PRONTO" : "NON CONFIGURATO"));
   await riga("› MEMORIA A LUNGO TERMINE: " + (ricordi.ricordi || []).length + " RICORDI");
   await riga("› MODULO VOCALE .......... " + (window.speechSynthesis ? "OK" : "NON DISPONIBILE"));
+  await riga("› RICERCA WEB · GMAIL · CALENDARIO .......... OK");
   await riga("› TUTTI I SISTEMI OPERATIVI", 500);
   avvio.style.opacity = 0;
   setTimeout(() => avvio.classList.add("nascosto"), 800);
@@ -499,8 +521,16 @@ function adattaAltezza() { const t = $("#testo-input"); t.style.height = "auto";
 
 const PAROLE_STOP = /^\s*(basta|stop|fine|fine conversazione|ferma(ti)?|smetti|ok basta|grazie,? basta)\s*[.!]?\s*$/i;
 
+const PAROLE_SI = /^\s*(s[iì]|s[iì],? grazie|s[iì],? invia(la)?|conferma|confermo|invia(la)?|procedi|vai|ok|okay|certo|va bene|perfetto)[\s.,!]*$/i;
+const PAROLE_NO = /^\s*(no|annulla|lascia (stare|perdere)|non (inviare|farlo)|aspetta)\b/i;
+
 async function invia({ testo, audio, modalita }) {
   if (S.occupato) return;
+  if (S.azione && testo && (PAROLE_SI.test(testo) || PAROLE_NO.test(testo))) {
+    aggiungiMessaggio("utente", testo);
+    if (PAROLE_SI.test(testo)) confermaAzione(modalita === "voce"); else annullaAzione(modalita === "voce");
+    return;
+  }
   if (modalita === "voce" && testo && PAROLE_STOP.test(testo)) {
     impostaConversazione(false);
     const r = "Va bene, mi fermo. Sono qui quando ti serve.";
@@ -514,13 +544,15 @@ async function invia({ testo, audio, modalita }) {
   impostaStato("elaborazione");
   const t0 = performance.now();
   try {
-    const j = await api("chat", { testo: testo || "", audio: audio || null, modalita });
+    const j = await api("chat", { testo: testo || "", audio: audio || null, modalita, profondo: $("#opt-profondo").checked });
     attesa.remove();
     if (!j.ok) throw new Error(j.dettaglio || j.errore || "errore");
     registraLatenza(performance.now() - t0);
     if (audio) aggiornaBolla(bolla, j.trascrizione || "(messaggio vocale)");
     $("#d-modello").textContent = j.modello || "—";
-    aggiungiMessaggio("jarvis", j.risposta);
+    const divRisposta = aggiungiMessaggio("jarvis", j.risposta);
+    decoraRisposta(divRisposta, j.strumenti, j.fonti);
+    if (j.azione) mostraAzione(j.azione);
     if (j.ricordiNuovi && j.ricordiNuovi.length) {
       j.ricordiNuovi.forEach(r => notifica("MEMORIA AGGIORNATA", r.testo));
     }
@@ -541,6 +573,87 @@ async function invia({ testo, audio, modalita }) {
     impostaConversazione(false);
     setTimeout(() => S.stato === "errore" && impostaStato("inattivo"), 2500);
   }
+}
+
+/* ---------------------------------------------------------------
+   Strumenti usati, fonti e azioni da confermare
+   --------------------------------------------------------------- */
+function decoraRisposta(div, strumenti, fonti) {
+  if (strumenti && strumenti.length) {
+    const a = document.createElement("div"); a.className = "attrezzi";
+    strumenti.forEach(t => { const s = document.createElement("span"); s.textContent = t; a.appendChild(s); });
+    div.insertBefore(a, div.querySelector(".testo"));
+  }
+  if (fonti && fonti.length) {
+    const f = document.createElement("div"); f.className = "fonti";
+    f.innerHTML = "<b>FONTI</b>";
+    fonti.forEach(x => {
+      const l = document.createElement("a"); l.href = x.url; l.target = "_blank"; l.rel = "noopener";
+      let dominio = ""; try { dominio = new URL(x.url).hostname.replace(/^www\./, ""); } catch (e) {}
+      l.textContent = "↗ " + x.titolo + (dominio ? "  ·  " + dominio : "");
+      f.appendChild(l);
+    });
+    div.appendChild(f);
+  }
+  $("#registro").scrollTop = $("#registro").scrollHeight;
+}
+
+function mostraAzione(az) {
+  document.querySelectorAll(".msg.azione:not(.chiusa)").forEach(chiudiScheda);
+  S.azione = az;
+  const d = az.dati, div = document.createElement("div");
+  div.className = "msg azione";
+  const righe = az.tipo === "email"
+    ? [["A", d.destinatario], ["OGGETTO", d.oggetto], ["TESTO", d.testo]]
+    : [["EVENTO", d.titolo], ["QUANDO", d.tutto_il_giorno ? d.inizio_leggibile.slice(0, 10) + " (tutto il giorno)" : d.inizio_leggibile + " → " + d.fine_leggibile.slice(-5)], ["DOVE", d.luogo], ["NOTE", d.descrizione]];
+  div.innerHTML = '<div class="intestazione">⚠ ' + (az.tipo === "email" ? "EMAIL DA INVIARE" : "EVENTO DA AGGIUNGERE") + ' · IN ATTESA DI CONFERMA</div><dl>' +
+    righe.filter(r => r[1]).map(r => "<dt>" + r[0] + "</dt><dd>" + escapeHtml(r[1]) + "</dd>").join("") + '</dl>' +
+    '<div class="pulsanti"><button class="bottone conferma">' + (az.tipo === "email" ? "✓ INVIA" : "✓ AGGIUNGI") + '</button><button class="bottone rosso">✕ ANNULLA</button></div>';
+  div.querySelector(".conferma").onclick = () => { sbloccaAudio(); confermaAzione(false); };
+  div.querySelector(".rosso").onclick = () => annullaAzione(false);
+  div.dataset.id = az.id;
+  $("#registro").appendChild(div);
+  $("#registro").scrollTop = $("#registro").scrollHeight;
+}
+
+function chiudiScheda(div, esito) {
+  div.classList.add("chiusa");
+  const p = div.querySelector(".pulsanti");
+  if (p) p.outerHTML = '<div class="intestazione" style="margin:0">' + (esito || "ANNULLATA") + '</div>';
+}
+
+async function confermaAzione(aVoce) {
+  const az = S.azione; if (!az) return;
+  S.azione = null;
+  const scheda = document.querySelector('.msg.azione[data-id="' + az.id + '"]');
+  if (scheda) { const p = scheda.querySelector(".pulsanti"); if (p) p.innerHTML = '<div class="digita"><i></i><i></i><i></i></div>'; }
+  impostaStato("elaborazione");
+  try {
+    const j = await api("confermaAzione", { id: az.id });
+    if (!j.ok) throw new Error(j.messaggio || j.dettaglio || "non riuscito");
+    if (scheda) chiudiScheda(scheda, "✓ FATTO");
+    aggiungiMessaggio("jarvis", "✅ " + j.messaggio);
+    impostaStato("inattivo");
+    if ($("#opt-voce").checked && (aVoce || $("#opt-leggi-tutto").checked)) await parla("Fatto. " + j.messaggio);
+  } catch (e) {
+    if (scheda) chiudiScheda(scheda, "✕ ERRORE");
+    impostaStato("errore");
+    aggiungiMessaggio("sistema", "⚠ " + e.message, "", true);
+    setTimeout(() => S.stato === "errore" && impostaStato("inattivo"), 2500);
+  }
+  if (S.conversazione) setTimeout(() => S.conversazione && !S.occupato && avviaAscolto(), 350);
+}
+
+async function annullaAzione(aVoce) {
+  const az = S.azione; if (!az) return;
+  S.azione = null;
+  const scheda = document.querySelector('.msg.azione[data-id="' + az.id + '"]');
+  if (scheda) chiudiScheda(scheda, "✕ ANNULLATA");
+  api("annullaAzione").catch(() => {});
+  const r = "Va bene, annullato.";
+  aggiungiMessaggio("jarvis", r);
+  if ($("#opt-voce").checked && aVoce) await parla(r);
+  if (S.conversazione) setTimeout(() => S.conversazione && !S.occupato && avviaAscolto(), 350);
 }
 
 /* ---------------------------------------------------------------
@@ -680,6 +793,7 @@ function preparaVoci() {
 }
 $("#opt-voce").onchange = e => { scrivi("jarvis_voce", e.target.checked ? "1" : "0"); if (!e.target.checked) fermaVoce(); };
 $("#opt-leggi-tutto").onchange = e => scrivi("jarvis_leggi_tutto", e.target.checked ? "1" : "0");
+$("#opt-profondo").onchange = e => { scrivi("jarvis_profondo", e.target.checked ? "1" : "0"); notifica("RAGIONAMENTO", e.target.checked ? "Profondo: risposte più ragionate, ma più lente." : "Rapido: risposte veloci."); };
 $("#btn-prova-voce").onclick = () => { sbloccaAudio(); parla("Ciao" + (S.nome ? " " + S.nome : "") + ", questa è la mia voce. Ti piace?"); };
 
 // iPhone permette la voce solo dopo un tocco: la "sblocchiamo" al primo tocco
