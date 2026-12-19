@@ -14,261 +14,296 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Exo+2:wght@300;400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <style>
 :root{
-  --bg:#02060d; --bg2:#061423;
-  --c:#39d5ff; --c2:#a6f1ff; --c-dim:rgba(57,213,255,.35); --c-faint:rgba(57,213,255,.12);
-  --ok:#4dffc3; --warn:#ffb547; --err:#ff4d6a;
-  --testo:#d7f6ff; --testo2:#7fb6c9;
+  --bg:#01040a; --bg2:#04101c;
+  --c:#1fc8ff; --c2:#9eeaff; --c3:#e6fbff; --c-dim:rgba(31,200,255,.38); --c-faint:rgba(31,200,255,.14); --c-ghost:rgba(31,200,255,.06);
+  --ok:#41ffbf; --warn:#ffb13b; --err:#ff4d6a;
+  --testo:#d4f4ff; --testo2:#6fa8bd;
   --mono:'Share Tech Mono',ui-monospace,monospace;
   --titolo:'Orbitron',sans-serif;
-  --corpo:'Exo 2',system-ui,sans-serif;
+  --corpo:'Rajdhani','Exo 2',system-ui,sans-serif;
   --sa-top:env(safe-area-inset-top,0px); --sa-bot:env(safe-area-inset-bottom,0px);
+  --taglio:12px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--testo);font-family:var(--corpo);overflow:hidden}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--testo);font-family:var(--corpo);overflow:hidden;font-size:16px}
 button{font-family:inherit;color:inherit;cursor:pointer}
 .nascosto{display:none!important}
 
-/* ---------- Sfondo olografico ---------- */
+/* ===== Sfondo ===== */
 #sfondo{position:fixed;inset:0;z-index:0;pointer-events:none;
   background:
-    radial-gradient(ellipse at 50% 35%,rgba(20,90,140,.35),transparent 60%),
-    radial-gradient(ellipse at 50% 120%,rgba(0,60,110,.35),transparent 60%),
+    radial-gradient(circle at 50% 46%,rgba(16,110,170,.32),transparent 45%),
+    radial-gradient(ellipse at 50% 110%,rgba(0,70,120,.35),transparent 55%),
     var(--bg)}
-#sfondo::before{content:"";position:absolute;inset:0;opacity:.55;
-  background-image:
-    linear-gradient(rgba(57,213,255,.06) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(57,213,255,.06) 1px,transparent 1px);
-  background-size:44px 44px;
-  mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);
-  -webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)}
-#sfondo::after{content:"";position:absolute;inset:0;
-  background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);
-  mix-blend-mode:multiply}
-#vignetta{position:fixed;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 160px 40px rgba(0,0,0,.85)}
+#sfondo::before{content:"";position:absolute;inset:0;opacity:.7;
+  background-image:radial-gradient(rgba(31,200,255,.18) 1px,transparent 1.4px);background-size:26px 26px;
+  mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%)}
+#sfondo::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+#vignetta{position:fixed;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 220px 60px rgba(0,0,0,.9)}
 
-/* ---------- Pannelli stile HUD ---------- */
-.pannello{position:relative;background:linear-gradient(180deg,rgba(8,30,50,.55),rgba(4,14,26,.55));
-  border:1px solid var(--c-faint);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.pannello::before,.pannello::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--c);opacity:.8}
-.pannello::before{top:-2px;left:-2px;border-right:none;border-bottom:none}
-.pannello::after{bottom:-2px;right:-2px;border-left:none;border-top:none}
-.titolo-pannello{font-family:var(--titolo);font-size:11px;letter-spacing:.35em;color:var(--c);
-  padding:10px 14px;border-bottom:1px solid var(--c-faint);display:flex;justify-content:space-between;align-items:center}
-.titolo-pannello small{font-family:var(--mono);letter-spacing:.1em;color:var(--testo2)}
+/* ===== Pannelli olografici ===== */
+.pannello{position:relative;padding:0;
+  background:linear-gradient(160deg,rgba(10,50,80,.42),rgba(2,14,26,.55) 60%);
+  clip-path:polygon(0 0,calc(100% - var(--taglio)) 0,100% var(--taglio),100% 100%,var(--taglio) 100%,0 calc(100% - var(--taglio)));
+  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.pannello::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(var(--c-dim),var(--c-dim)) top left/40% 1px no-repeat,
+             linear-gradient(var(--c-dim),var(--c-dim)) top left/1px 60% no-repeat,
+             linear-gradient(var(--c),var(--c)) bottom right/30% 1px no-repeat,
+             linear-gradient(var(--c),var(--c)) bottom right/1px 40% no-repeat;
+  border:1px solid var(--c-faint)}
+.pannello::after{content:"";position:absolute;top:0;right:0;width:calc(var(--taglio)*1.42);height:1px;background:var(--c);
+  transform-origin:right top;transform:rotate(45deg) translateX(1px);opacity:.8}
+.testa{display:flex;align-items:center;gap:10px;padding:9px 14px 7px;font-family:var(--titolo);font-size:10.5px;letter-spacing:.32em;color:var(--c)}
+.testa .n{font-family:var(--mono);font-size:10px;color:var(--c3);background:rgba(31,200,255,.16);padding:1px 5px;letter-spacing:.05em}
+.testa .linea{flex:1;height:1px;background:linear-gradient(90deg,var(--c-dim),transparent)}
+.testa small{font-family:var(--mono);letter-spacing:.08em;color:var(--testo2);font-size:11px}
+.corpo{padding:4px 14px 12px}
 
-/* ---------- Login ---------- */
+/* ===== Login ===== */
 #login{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px}
-#login .scatola{width:min(400px,100%);padding:34px 28px 28px;text-align:center}
-#login canvas{width:150px;height:150px;display:block;margin:0 auto 10px}
-#login h1{font-family:var(--titolo);font-weight:800;letter-spacing:.45em;margin:6px 0 4px;font-size:24px;color:var(--c2);
-  text-shadow:0 0 18px rgba(57,213,255,.7);padding-left:.45em}
-#login p{margin:0 0 22px;color:var(--testo2);font-size:13px;letter-spacing:.2em;text-transform:uppercase}
-.campo{width:100%;background:rgba(0,20,35,.7);border:1px solid var(--c-dim);color:var(--testo);
-  font-family:var(--mono);font-size:16px;padding:13px 14px;outline:none;letter-spacing:.08em}
-.campo:focus{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 18px rgba(57,213,255,.25)}
-.bottone{background:linear-gradient(180deg,rgba(57,213,255,.25),rgba(57,213,255,.08));border:1px solid var(--c);
-  font-family:var(--titolo);letter-spacing:.3em;font-size:13px;padding:13px 18px;color:var(--c2);
-  text-shadow:0 0 8px rgba(57,213,255,.6);transition:.2s}
-.bottone:hover{background:rgba(57,213,255,.3);box-shadow:0 0 18px rgba(57,213,255,.35)}
+#login .scatola{width:min(400px,100%);padding:30px 28px 26px;text-align:center}
+#login canvas{width:170px;height:170px;display:block;margin:0 auto 8px}
+#login h1{font-family:var(--titolo);font-weight:800;letter-spacing:.45em;margin:6px 0 4px;font-size:24px;color:var(--c3);text-shadow:0 0 18px rgba(31,200,255,.8);padding-left:.45em}
+#login p{margin:0 0 22px;color:var(--testo2);font-size:13px;letter-spacing:.3em;text-transform:uppercase}
+.campo{width:100%;background:rgba(0,18,32,.75);border:1px solid var(--c-dim);color:var(--testo);font-family:var(--mono);font-size:16px;padding:12px 14px;outline:none;letter-spacing:.06em}
+.campo:focus{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 18px rgba(31,200,255,.25)}
+select.campo{font-size:15px;padding:9px 10px;font-family:var(--corpo);letter-spacing:0;font-weight:600}
+select.campo optgroup{font-style:normal;color:var(--c)}
+select.campo option{color:var(--testo);background:#061423}
+.bottone{background:linear-gradient(180deg,rgba(31,200,255,.22),rgba(31,200,255,.06));border:1px solid var(--c);font-family:var(--titolo);letter-spacing:.28em;font-size:12px;padding:12px 16px;color:var(--c3);text-shadow:0 0 8px rgba(31,200,255,.6);transition:.2s}
+.bottone:hover{background:rgba(31,200,255,.3);box-shadow:0 0 18px rgba(31,200,255,.35)}
 .bottone:disabled{opacity:.5}
+.bottone.rosso{border-color:rgba(255,77,106,.6);color:#ffc2cd;background:rgba(255,77,106,.08);text-shadow:none}
 #login .bottone{width:100%;margin-top:12px}
 #login-errore{min-height:20px;margin-top:12px;color:var(--err);font-family:var(--mono);font-size:13px}
 
-/* ---------- Avvio ---------- */
-#avvio{position:fixed;inset:0;z-index:30;background:rgba(2,6,13,.92);display:flex;align-items:center;justify-content:center;
-  font-family:var(--mono);color:var(--c);font-size:15px;transition:opacity .8s}
-#avvio pre{margin:0;white-space:pre-wrap;line-height:1.9;text-shadow:0 0 10px rgba(57,213,255,.6);padding:24px;max-width:94vw}
+/* ===== Avvio ===== */
+#avvio{position:fixed;inset:0;z-index:30;background:rgba(1,4,10,.94);display:flex;align-items:center;justify-content:center;font-family:var(--mono);color:var(--c);font-size:15px;transition:opacity .8s}
+#avvio pre{margin:0;white-space:pre-wrap;line-height:1.9;text-shadow:0 0 10px rgba(31,200,255,.6);padding:24px;max-width:94vw}
 
-/* ---------- App principale ---------- */
-#app{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;padding:calc(10px + var(--sa-top)) 14px calc(10px + var(--sa-bot))}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 6px 10px;border-bottom:1px solid var(--c-faint)}
+/* ===== Struttura dell'app ===== */
+#app{position:fixed;inset:0;z-index:5;display:grid;grid-template-rows:auto 1fr;padding:calc(8px + var(--sa-top)) 18px calc(10px + var(--sa-bot))}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:2px 4px 8px;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--c-dim) 15%,var(--c) 50%,var(--c-dim) 85%,transparent)}
 .marchio{display:flex;align-items:center;gap:12px}
-.marchio svg{width:34px;height:34px;filter:drop-shadow(0 0 6px var(--c))}
-.marchio b{font-family:var(--titolo);font-weight:800;letter-spacing:.4em;font-size:17px;color:var(--c2);text-shadow:0 0 12px rgba(57,213,255,.6)}
-.marchio span{display:block;font-size:10px;letter-spacing:.3em;color:var(--testo2);margin-top:2px}
+.marchio svg{width:36px;height:36px;filter:drop-shadow(0 0 6px var(--c))}
+.marchio b{font-family:var(--titolo);font-weight:800;letter-spacing:.42em;font-size:17px;color:var(--c3);text-shadow:0 0 14px rgba(31,200,255,.7)}
+.marchio span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.32em;color:var(--testo2);margin-top:3px}
 #orologio{font-family:var(--titolo);text-align:center}
-#orologio .ora{font-size:24px;letter-spacing:.15em;color:var(--c2);text-shadow:0 0 14px rgba(57,213,255,.5)}
-#orologio .data{font-size:10px;letter-spacing:.3em;color:var(--testo2);text-transform:uppercase;margin-top:2px}
-.destra{display:flex;align-items:center;gap:10px}
-.spia{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.15em;color:var(--testo2)}
-.spia i{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulsa 2s infinite}
-.spia.offline i{background:var(--err);box-shadow:0 0 10px var(--err)}
+#orologio .ora{font-size:26px;letter-spacing:.16em;color:var(--c3);text-shadow:0 0 16px rgba(31,200,255,.55);font-weight:400}
+#orologio .data{font-family:var(--mono);font-size:11px;letter-spacing:.34em;color:var(--testo2);text-transform:uppercase;margin-top:1px}
+.destra{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.spia{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--testo2);padding:5px 9px;border:1px solid var(--c-faint)}
+.spia i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 9px var(--ok);animation:pulsa 2s infinite}
+.spia.offline i{background:var(--err);box-shadow:0 0 9px var(--err)}
 @keyframes pulsa{50%{opacity:.35}}
-.icona-btn{background:rgba(57,213,255,.06);border:1px solid var(--c-dim);font-family:var(--titolo);font-size:10px;letter-spacing:.2em;
-  padding:9px 10px;color:var(--c2)}
+.icona-btn{background:rgba(31,200,255,.05);border:1px solid var(--c-dim);font-family:var(--titolo);font-size:10px;letter-spacing:.2em;padding:8px 10px;color:var(--c2);min-width:38px}
+.icona-btn:hover{background:rgba(31,200,255,.16);box-shadow:0 0 12px rgba(31,200,255,.3)}
 .solo-mobile{display:none}
 
-main{flex:1;min-height:0;display:grid;grid-template-columns:270px 1fr 300px;gap:14px;padding-top:12px}
-aside{display:flex;flex-direction:column;min-height:0}
-aside .pannello{flex:1;display:flex;flex-direction:column;min-height:0}
-.corpo-pannello{padding:12px 14px;overflow-y:auto;flex:1;min-height:0}
+main{min-height:0;display:grid;grid-template-columns:minmax(250px,300px) 1fr minmax(260px,310px);gap:18px;padding-top:12px}
+.colonna{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;scrollbar-width:none}
+.colonna::-webkit-scrollbar{display:none}
 
-/* diagnostica */
-.riga{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px dashed rgba(57,213,255,.1);
-  font-family:var(--mono);font-size:12.5px}
+/* ---- dati dei pannelli ---- */
+.riga{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px dashed rgba(31,200,255,.1);font-family:var(--mono);font-size:12.5px}
+.riga:last-child{border-bottom:none}
 .riga span{color:var(--testo2);letter-spacing:.12em}
-.riga b{font-weight:400;color:var(--c2);text-align:right;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.etichetta{font-family:var(--titolo);font-size:10px;letter-spacing:.3em;color:var(--c);margin:16px 0 8px}
-#barre{display:flex;align-items:flex-end;gap:3px;height:42px;margin:6px 0 4px}
-#barre i{flex:1;background:linear-gradient(180deg,var(--c),rgba(57,213,255,.15));opacity:.75;transition:height .35s}
-#grafico-latenza{width:100%;height:46px;display:block}
-select.campo{font-size:14px;padding:9px 10px;font-family:var(--corpo);letter-spacing:0}
-select.campo optgroup{font-style:normal;color:var(--c)}
-select.campo option{color:var(--testo);background:#061423}
-.interruttore{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:13px;color:var(--testo2)}
+.riga b{font-weight:400;color:var(--c2);text-align:right;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.etichetta{font-family:var(--titolo);font-size:9.5px;letter-spacing:.3em;color:var(--c);margin:12px 0 6px}
+#barre{display:flex;align-items:flex-end;gap:3px;height:30px;margin:4px 0}
+#barre i{flex:1;background:linear-gradient(180deg,var(--c),rgba(31,200,255,.1));opacity:.75;transition:height .35s}
+#grafico-latenza{width:100%;height:38px;display:block}
+
+.meteo-top{display:flex;align-items:center;gap:14px;margin-top:2px}
+.meteo-gradi{font-family:var(--titolo);font-size:42px;font-weight:400;color:var(--c3);text-shadow:0 0 18px rgba(31,200,255,.55);line-height:1}
+.meteo-gradi sup{font-size:16px;color:var(--c)}
+.meteo-info{font-size:15px;line-height:1.25}
+.meteo-info b{display:block;font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.2em;color:var(--c);text-transform:uppercase}
+.meteo-giorni{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.meteo-giorni div{text-align:center;border:1px solid var(--c-faint);padding:5px 2px;font-size:13px;background:var(--c-ghost)}
+.meteo-giorni small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.15em;color:var(--testo2)}
+.vuoto{color:var(--testo2);font-size:14px;line-height:1.4}
+.lista{list-style:none;margin:0;padding:0}
+.lista li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed rgba(31,200,255,.1);font-size:15px;line-height:1.25}
+.lista li:last-child{border-bottom:none}
+.lista li .ora-ev{font-family:var(--mono);font-size:12px;color:var(--c);letter-spacing:.05em}
+.lista li .mitt{font-family:var(--mono);font-size:11px;color:var(--c);letter-spacing:.06em;grid-column:1/-1;margin-bottom:-6px}
+.lista li .ogg{grid-column:1/-1;color:var(--testo);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.contatore{font-family:var(--titolo);font-size:30px;color:var(--c3);text-shadow:0 0 14px rgba(31,200,255,.5);margin-right:8px}
+.contatore-riga{display:flex;align-items:baseline;font-size:14px;color:var(--testo2);margin:2px 0 6px}
+.ok-txt{color:var(--ok)!important}
+
+/* memoria */
+#lista-ricordi{list-style:none;margin:0;padding:0;max-height:240px;overflow-y:auto}
+#lista-ricordi li{position:relative;padding:7px 26px 7px 10px;margin-bottom:6px;border-left:2px solid var(--c);background:var(--c-ghost);font-size:14.5px;line-height:1.3;animation:compari .4s}
+#lista-ricordi li small{display:block;font-family:var(--mono);font-size:10px;color:var(--testo2);margin-top:3px;letter-spacing:.08em}
+#lista-ricordi li button{position:absolute;top:4px;right:2px;background:none;border:none;color:var(--testo2);font-size:16px;padding:2px 6px}
+#lista-ricordi li button:hover{color:var(--err)}
+#form-ricordo{display:flex;gap:6px;margin-top:8px}
+#form-ricordo input{font-size:14px;padding:8px 10px}
+#form-ricordo button{padding:0 12px;font-size:16px}
+@keyframes compari{from{opacity:0;transform:translateY(6px)}}
+
+/* ===== Centro: reattore, sottotitoli, comandi ===== */
+#centro{display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}
+#nucleo-box{position:relative;flex:1 1 auto;min-height:220px;width:100%;display:flex;align-items:center;justify-content:center}
+#nucleo{display:block;cursor:pointer;touch-action:manipulation}
+.dato{display:none}
+#stato-testo{text-align:center;font-family:var(--titolo);font-size:12px;letter-spacing:.6em;color:var(--c);margin:2px 0 6px;text-shadow:0 0 10px currentColor;min-height:16px;padding-left:.6em;transition:color .4s}
+#sottotitoli{width:min(860px,100%);min-height:86px;text-align:center;padding:0 10px;margin-bottom:10px}
+#sub-utente{font-family:var(--mono);font-size:13px;color:var(--testo2);letter-spacing:.05em;min-height:18px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sub-utente:not(:empty)::before{content:"› ";color:var(--c)}
+#sub-jarvis{font-size:21px;font-weight:500;line-height:1.35;color:var(--c3);text-shadow:0 0 14px rgba(31,200,255,.45);
+  max-height:5.4em;overflow-y:auto;scrollbar-width:none}
+#sub-jarvis::-webkit-scrollbar{display:none}
+#sub-jarvis .cursore{display:inline-block;width:.55em;height:1em;background:var(--c);vertical-align:-2px;margin-left:2px;animation:pulsa .8s infinite}
+#barra-input{display:flex;align-items:center;gap:10px;width:min(760px,100%);padding:8px 10px;position:relative}
+#barra-input::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--c-dim),transparent)}
+#testo-input{flex:1;resize:none;max-height:120px;min-height:44px;font-family:var(--corpo);font-size:17px;font-weight:500;line-height:1.35;letter-spacing:0;background:rgba(0,18,32,.55)}
+.tondo{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--c-dim);background:rgba(31,200,255,.06);display:flex;align-items:center;justify-content:center;transition:.2s;padding:0}
+.tondo svg{width:21px;height:21px;stroke:var(--c2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tondo:hover{box-shadow:0 0 14px rgba(31,200,255,.35);border-color:var(--c)}
+#btn-mic{width:58px;height:58px;border:2px solid var(--c);box-shadow:0 0 18px rgba(31,200,255,.35),inset 0 0 14px rgba(31,200,255,.25)}
+#btn-mic.attivo{background:rgba(65,255,191,.2);border-color:var(--ok);box-shadow:0 0 26px rgba(65,255,191,.6);animation:respira 1.2s infinite}
+#btn-mic.attivo svg{stroke:var(--ok)}
+#btn-conv.attivo{background:rgba(31,200,255,.25);border-color:var(--c);box-shadow:0 0 18px rgba(31,200,255,.55)}
+@keyframes respira{50%{transform:scale(1.07)}}
+
+/* ===== Cassetti (impostazioni, registro) ===== */
+.cassetto{position:fixed;top:0;bottom:0;z-index:15;width:min(92vw,400px);display:flex;flex-direction:column;
+  padding:calc(14px + var(--sa-top)) 14px calc(14px + var(--sa-bot));background:rgba(1,8,16,.96);border:1px solid var(--c-faint);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.cassetto.sinistra{left:0;transform:translateX(-105%)}
+.cassetto.destra{right:0;transform:translateX(105%)}
+.cassetto.aperto{transform:none!important}
+.cassetto .pannello{flex:1;display:flex;flex-direction:column;min-height:0}
+.cassetto .corpo{overflow-y:auto;flex:1;min-height:0}
+.chiudi{margin-left:auto;background:none;border:1px solid var(--c-faint);color:var(--c2);font-size:14px;padding:2px 8px}
+.interruttore{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:15px;color:var(--testo)}
+.interruttore small{opacity:.65;font-size:12.5px}
 .interruttore input{display:none}
-.interruttore label{width:42px;height:22px;border:1px solid var(--c-dim);position:relative;cursor:pointer;background:rgba(0,20,35,.7)}
+.interruttore label{flex:0 0 auto;width:42px;height:22px;border:1px solid var(--c-dim);position:relative;cursor:pointer;background:rgba(0,18,32,.7)}
 .interruttore label::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;background:var(--testo2);transition:.2s}
-.interruttore input:checked+label{border-color:var(--c);box-shadow:0 0 10px rgba(57,213,255,.3)}
+.interruttore input:checked+label{border-color:var(--c);box-shadow:0 0 10px rgba(31,200,255,.3)}
 .interruttore input:checked+label::after{left:23px;background:var(--c);box-shadow:0 0 8px var(--c)}
 .bottoni-sistema{display:grid;gap:8px;margin-top:14px}
 .bottoni-sistema .bottone{font-size:11px;padding:10px}
-.bottone.rosso{border-color:rgba(255,77,106,.6);color:#ffc2cd;background:rgba(255,77,106,.08);text-shadow:none}
+#form-citta{display:flex;gap:6px}
+#form-citta .bottone{padding:0 12px;letter-spacing:.1em}
 
-/* memoria */
-#lista-ricordi{list-style:none;margin:0;padding:0}
-#lista-ricordi li{position:relative;padding:10px 30px 10px 12px;margin-bottom:8px;border-left:2px solid var(--c);
-  background:rgba(57,213,255,.05);font-size:13.5px;line-height:1.4;animation:compari .4s}
-#lista-ricordi li small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--testo2);margin-top:4px;letter-spacing:.08em}
-#lista-ricordi li button{position:absolute;top:6px;right:4px;background:none;border:none;color:var(--testo2);font-size:16px;padding:2px 6px}
-#lista-ricordi li button:hover{color:var(--err)}
-.vuoto{color:var(--testo2);font-size:13px;line-height:1.5}
-#form-ricordo{display:flex;gap:6px;padding:10px 14px;border-top:1px solid var(--c-faint)}
-#form-ricordo input{font-size:14px;padding:9px 10px}
-#form-ricordo button{padding:0 12px;font-size:18px}
-@keyframes compari{from{opacity:0;transform:translateX(10px)}}
-
-/* centro */
-#centro{display:flex;flex-direction:column;min-height:0;min-width:0}
-#nucleo-box{position:relative;flex:0 0 auto;height:min(36vh,330px);display:flex;align-items:center;justify-content:center}
-#nucleo{display:block;cursor:pointer;touch-action:manipulation}
-.dato{position:absolute;font-family:var(--mono);font-size:11px;color:var(--testo2);letter-spacing:.12em;line-height:1.5;pointer-events:none}
-.dato b{color:var(--c);font-weight:400}
-.dato.a{left:4%;top:12%}.dato.b{right:4%;top:12%;text-align:right}.dato.c{left:4%;bottom:10%}.dato.d{right:4%;bottom:10%;text-align:right}
-#stato-testo{text-align:center;font-family:var(--titolo);font-size:12px;letter-spacing:.5em;color:var(--c);margin:2px 0 10px;
-  text-shadow:0 0 10px currentColor;min-height:16px;padding-left:.5em;transition:color .4s}
-
-#registro-box{flex:1;min-height:0;display:flex;flex-direction:column}
-#registro{flex:1;overflow-y:auto;padding:14px 16px;scroll-behavior:smooth}
-.msg{max-width:86%;margin:0 0 14px;line-height:1.55;font-size:15.5px;animation:compari .35s;word-wrap:break-word}
-.msg .intestazione{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--testo2);margin-bottom:4px;display:flex;gap:10px;align-items:center}
-.msg.jarvis{border-left:2px solid var(--c);padding:6px 0 6px 14px;background:linear-gradient(90deg,rgba(57,213,255,.07),transparent)}
+/* registro della conversazione */
+#registro{flex:1;overflow-y:auto;padding:8px 4px;min-height:0}
+.msg{max-width:92%;margin:0 0 12px;line-height:1.45;font-size:16px;animation:compari .35s;word-wrap:break-word}
+.msg .intestazione{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--testo2);margin-bottom:3px;display:flex;gap:10px;align-items:center}
+.msg.jarvis{border-left:2px solid var(--c);padding:5px 0 5px 12px;background:linear-gradient(90deg,rgba(31,200,255,.08),transparent)}
 .msg.jarvis .intestazione{color:var(--c)}
-.msg.utente{margin-left:auto;text-align:right;padding:8px 14px;border:1px solid var(--c-faint);background:rgba(57,213,255,.04)}
+.msg.utente{margin-left:auto;text-align:right;padding:7px 12px;border:1px solid var(--c-faint);background:var(--c-ghost)}
 .msg.utente .intestazione{justify-content:flex-end}
-.msg.sistema{max-width:100%;text-align:center;font-family:var(--mono);font-size:12px;color:var(--testo2);letter-spacing:.1em}
+.msg.sistema{max-width:100%;text-align:center;font-family:var(--mono);font-size:12px;color:var(--testo2)}
 .msg.sistema.errore{color:var(--err)}
-.msg.separatore{max-width:100%;text-align:center;font-family:var(--mono);font-size:11px;color:var(--testo2);letter-spacing:.3em;
-  border-top:1px dashed var(--c-faint);padding-top:8px}
-.msg p{margin:0 0 8px}.msg p:last-child{margin:0}
-.msg ul,.msg ol{margin:4px 0 8px;padding-left:22px}
-.msg code{font-family:var(--mono);background:rgba(57,213,255,.1);padding:1px 5px}
+.msg.separatore{max-width:100%;text-align:center;font-family:var(--mono);font-size:11px;color:var(--testo2);letter-spacing:.3em;border-top:1px dashed var(--c-faint);padding-top:8px}
+.msg p{margin:0 0 7px}.msg p:last-child{margin:0}
+.msg ul,.msg ol{margin:4px 0 7px;padding-left:20px}
+.msg code{font-family:var(--mono);background:rgba(31,200,255,.1);padding:1px 5px}
 .msg pre{background:rgba(0,10,20,.8);border:1px solid var(--c-faint);padding:10px;overflow-x:auto;text-align:left}
 .msg pre code{background:none;padding:0}
 .msg a{color:var(--c)}
-.msg h3,.msg h4{font-family:var(--titolo);font-size:13px;letter-spacing:.15em;color:var(--c2);margin:10px 0 6px}
-.fonti{margin-top:8px;padding-top:6px;border-top:1px dashed var(--c-faint);font-size:12.5px}
-.fonti b{font-family:var(--mono);font-size:10px;letter-spacing:.25em;color:var(--testo2);font-weight:400;display:block;margin-bottom:3px}
-.fonti a{display:block;color:var(--c);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85;line-height:1.6}
-.fonti a:hover{opacity:1;text-decoration:underline}
-.attrezzi{font-family:var(--mono);font-size:11px;color:var(--testo2);letter-spacing:.05em;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:6px}
-.attrezzi span{border:1px solid var(--c-faint);padding:1px 7px;background:rgba(57,213,255,.05)}
-.msg.azione{max-width:94%;border:1px solid var(--warn);background:rgba(255,181,71,.06);padding:12px 14px;box-shadow:0 0 18px rgba(255,181,71,.15)}
-.msg.azione .intestazione{color:var(--warn)}
-.msg.azione dl{margin:6px 0 10px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
-.msg.azione dt{font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--testo2);padding-top:2px}
-.msg.azione dd{margin:0;white-space:pre-wrap;word-break:break-word}
-.msg.azione .pulsanti{display:flex;gap:10px}
-.msg.azione .pulsanti .bottone{flex:1;font-size:11px;padding:11px}
-.msg.azione .bottone.conferma{border-color:var(--ok);color:#c9ffef;background:rgba(77,255,195,.12);text-shadow:none}
-.msg.azione.chiusa{opacity:.55;border-color:var(--c-faint);box-shadow:none}
+.msg h4{font-family:var(--titolo);font-size:12px;letter-spacing:.15em;color:var(--c2);margin:10px 0 6px}
 .leggi{background:none;border:none;color:var(--testo2);font-size:13px;padding:0 4px;opacity:.7}
 .leggi:hover{opacity:1;color:var(--c)}
 .digita i{display:inline-block;width:7px;height:7px;margin-right:5px;background:var(--c);border-radius:50%;animation:salta 1s infinite}
 .digita i:nth-child(2){animation-delay:.15s}.digita i:nth-child(3){animation-delay:.3s}
 @keyframes salta{50%{transform:translateY(-6px);opacity:.4}}
-
-#barra-input{display:flex;align-items:flex-end;gap:10px;padding:10px 12px;border-top:1px solid var(--c-faint)}
-#testo-input{flex:1;resize:none;max-height:140px;min-height:46px;font-family:var(--corpo);font-size:16px;line-height:1.4;letter-spacing:0}
-.tondo{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:1px solid var(--c-dim);background:rgba(57,213,255,.07);
-  display:flex;align-items:center;justify-content:center;transition:.2s;padding:0}
-.tondo svg{width:22px;height:22px;stroke:var(--c2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tondo:hover{box-shadow:0 0 14px rgba(57,213,255,.35);border-color:var(--c)}
-#btn-mic{width:54px;height:54px;border-color:var(--c);box-shadow:0 0 16px rgba(57,213,255,.3)}
-#btn-mic.attivo{background:rgba(77,255,195,.2);border-color:var(--ok);box-shadow:0 0 24px rgba(77,255,195,.6);animation:respira 1.2s infinite}
-#btn-mic.attivo svg{stroke:var(--ok)}
-#btn-conv.attivo{background:rgba(57,213,255,.25);border-color:var(--c);box-shadow:0 0 18px rgba(57,213,255,.55)}
-@keyframes respira{50%{transform:scale(1.07)}}
+.fonti{margin-top:8px;padding-top:6px;border-top:1px dashed var(--c-faint);font-size:13px}
+.fonti b{font-family:var(--mono);font-size:10px;letter-spacing:.25em;color:var(--testo2);font-weight:400;display:block;margin-bottom:3px}
+.fonti a{display:block;color:var(--c);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85;line-height:1.6}
+.attrezzi{font-family:var(--mono);font-size:11px;color:var(--testo2);margin-bottom:6px;display:flex;flex-wrap:wrap;gap:6px}
+.attrezzi span{border:1px solid var(--c-faint);padding:1px 7px;background:var(--c-ghost)}
+.msg.azione{max-width:100%;border:1px solid var(--warn);background:rgba(255,177,59,.06);padding:12px 14px;box-shadow:0 0 18px rgba(255,177,59,.15)}
+.msg.azione .intestazione{color:var(--warn)}
+.msg.azione dl{margin:6px 0 10px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.msg.azione dt{font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--testo2);padding-top:2px}
+.msg.azione dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.msg.azione .pulsanti{display:flex;gap:10px}
+.msg.azione .pulsanti .bottone{flex:1;font-size:11px;padding:11px}
+.msg.azione .bottone.conferma{border-color:var(--ok);color:#c9ffef;background:rgba(65,255,191,.12);text-shadow:none}
+.msg.azione.chiusa{opacity:.55;border-color:var(--c-faint);box-shadow:none}
+/* conferma in primo piano sotto il reattore */
+#azione-centro{width:min(620px,100%);margin-bottom:8px}
+#azione-centro .msg{margin:0 auto}
 
 #notifiche{position:fixed;top:calc(70px + var(--sa-top));right:16px;z-index:40;display:flex;flex-direction:column;gap:8px;pointer-events:none}
-.notifica{background:rgba(4,20,34,.95);border:1px solid var(--c);border-left-width:3px;padding:10px 14px;font-size:13px;max-width:300px;
-  box-shadow:0 0 20px rgba(57,213,255,.25);animation:compari .3s;font-family:var(--corpo)}
-.notifica b{font-family:var(--titolo);font-size:10px;letter-spacing:.25em;color:var(--c);display:block;margin-bottom:3px}
-
+.notifica{background:rgba(3,18,30,.96);border:1px solid var(--c);border-left-width:3px;padding:9px 14px;font-size:14px;max-width:300px;box-shadow:0 0 20px rgba(31,200,255,.25);animation:compari .3s}
+.notifica b{font-family:var(--titolo);font-size:9.5px;letter-spacing:.25em;color:var(--c);display:block;margin-bottom:3px}
 #velo{position:fixed;inset:0;z-index:14;background:rgba(0,0,0,.6)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--c-dim)}::-webkit-scrollbar-track{background:transparent}
 
-/* ---------- Standby ---------- */
-#standby{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;
-  animation:sbEntra 1.2s ease}
+/* ===== Standby ===== */
+#standby{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;animation:sbEntra 1.2s ease}
 #standby-nucleo{width:min(42vw,42vh);height:min(42vw,42vh)}
-.sb-ora{font-family:var(--titolo);font-weight:400;font-size:clamp(44px,9vw,96px);letter-spacing:.12em;color:rgba(166,241,255,.55);
-  text-shadow:0 0 30px rgba(57,213,255,.35);margin-top:10px}
-.sb-data{font-family:var(--titolo);font-size:12px;letter-spacing:.45em;color:rgba(127,182,201,.6);text-transform:uppercase;margin-top:6px}
-.sb-aiuto{position:absolute;left:0;right:0;padding:0 20px;text-align:center;line-height:1.6;bottom:calc(40px + var(--sa-bot));font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:rgba(127,182,201,.45)}
+.sb-ora{font-family:var(--titolo);font-weight:400;font-size:clamp(44px,9vw,96px);letter-spacing:.12em;color:rgba(158,234,255,.55);text-shadow:0 0 30px rgba(31,200,255,.35);margin-top:10px}
+.sb-data{font-family:var(--titolo);font-size:12px;letter-spacing:.45em;color:rgba(111,168,189,.6);text-transform:uppercase;margin-top:6px}
+.sb-aiuto{position:absolute;left:0;right:0;padding:0 20px;text-align:center;line-height:1.6;bottom:calc(40px + var(--sa-bot));font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:rgba(111,168,189,.45)}
 .sb-orecchio{position:absolute;bottom:calc(70px + var(--sa-bot));display:flex;gap:4px;align-items:flex-end;height:18px;opacity:.6}
 .sb-orecchio i{width:3px;background:var(--c);height:2px;transition:height .08s}
 .sb-orecchio.spento{display:none}
 @keyframes sbEntra{from{opacity:0}}
 #cinema{position:fixed;inset:0;z-index:60;width:100vw;height:100vh;pointer-events:none}
-/* spegnimento tipo vecchio monitor */
 #app.spegni{animation:spegni .7s cubic-bezier(.6,0,.9,.4) forwards}
 @keyframes spegni{40%{transform:scale(1,.006);filter:brightness(3)}70%{transform:scale(.2,.003);filter:brightness(5)}100%{transform:scale(0,0);opacity:0}}
-/* ingresso dei pannelli dopo il risveglio */
 #app.risveglio header{animation:daAlto .9s cubic-bezier(.2,.8,.2,1) both}
-#app.risveglio #pannello-sistema{animation:daSinistra 1s .15s cubic-bezier(.2,.8,.2,1) both}
-#app.risveglio #pannello-memoria{animation:daDestra 1s .15s cubic-bezier(.2,.8,.2,1) both}
+#app.risveglio #colonna-sx{animation:daSinistra 1s .15s cubic-bezier(.2,.8,.2,1) both}
+#app.risveglio #colonna-dx{animation:daDestra 1s .15s cubic-bezier(.2,.8,.2,1) both}
 #app.risveglio #nucleo-box{animation:esplodi 1.1s cubic-bezier(.2,.8,.2,1) both}
-#app.risveglio #registro-box{animation:daBasso 1s .3s cubic-bezier(.2,.8,.2,1) both}
-#app.risveglio .dato{animation:lampeggia .9s .5s steps(6) both}
+#app.risveglio #sottotitoli,#app.risveglio #barra-input{animation:daBasso 1s .3s cubic-bezier(.2,.8,.2,1) both}
 @keyframes daAlto{from{transform:translateY(-120%);opacity:0}}
 @keyframes daSinistra{from{transform:translateX(-120%) skewX(8deg);opacity:0;filter:blur(6px)}}
 @keyframes daDestra{from{transform:translateX(120%) skewX(-8deg);opacity:0;filter:blur(6px)}}
 @keyframes daBasso{from{transform:translateY(60px);opacity:0;filter:blur(4px)}}
 @keyframes esplodi{from{transform:scale(.2);opacity:0;filter:brightness(4) blur(4px)}}
-@keyframes lampeggia{0%,40%,80%{opacity:0}20%,60%,100%{opacity:1}}
-@media (max-width:980px){ #app.risveglio #pannello-sistema,#app.risveglio #pannello-memoria{animation:none} }
-#nucleo-box.attenzione::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;border:2px solid var(--c);border-radius:50%;
-  transform:translate(-50%,-50%);animation:onda 1s ease-out forwards;pointer-events:none}
-@keyframes onda{to{width:120%;height:220%;opacity:0;border-width:1px}}
+/* ingresso a cascata dei pannelli */
+#app.risveglio .colonna .pannello{animation:daBasso .7s cubic-bezier(.2,.8,.2,1) both}
+#app.risveglio .colonna .pannello:nth-child(2){animation-delay:.25s}
+#app.risveglio .colonna .pannello:nth-child(3){animation-delay:.4s}
+#nucleo-box.attenzione::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;border:2px solid var(--c);border-radius:50%;transform:translate(-50%,-50%);animation:onda 1s ease-out forwards;pointer-events:none}
+@keyframes onda{to{width:90%;height:160%;opacity:0;border-width:1px}}
 
-::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:var(--c-dim)}::-webkit-scrollbar-track{background:transparent}
-
-/* ---------- Telefono e tablet ---------- */
-@media (max-width:980px){
-  #app{padding-left:10px;padding-right:10px}
-  main{grid-template-columns:1fr;padding-top:8px}
-  aside{position:fixed;top:0;bottom:0;width:min(86vw,340px);z-index:15;padding:calc(14px + var(--sa-top)) 12px calc(14px + var(--sa-bot));
-    background:rgba(2,8,16,.97);transition:transform .3s ease;border:1px solid var(--c-faint)}
-  #pannello-sistema{left:0;transform:translateX(-105%)}
-  #pannello-memoria{right:0;transform:translateX(105%)}
-  aside.aperto{transform:none!important}
+/* ===== Telefono e tablet ===== */
+@media (max-width:1100px){
+  main{grid-template-columns:1fr;padding-top:6px}
+  .colonna{position:fixed;top:0;bottom:0;z-index:15;width:min(90vw,360px);padding:calc(14px + var(--sa-top)) 12px calc(14px + var(--sa-bot));
+    background:rgba(1,8,16,.97);border:1px solid var(--c-faint);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  #colonna-sx{left:0;transform:translateX(-105%)}
+  #colonna-dx{right:0;transform:translateX(105%)}
+  .colonna.aperto{transform:none!important}
   .solo-mobile{display:inline-block}
-  #orologio{display:none}
-  .marchio b{font-size:14px;letter-spacing:.3em}
-  .marchio span{display:none}
-  .spia span{display:none}
-  #nucleo-box{height:min(27vh,230px)}
-  .dato{font-size:9.5px}
-  .dato.c,.dato.d{display:none}
-  .msg{max-width:94%;font-size:15px}
-  #registro{padding:10px 6px}
-  #barra-input{padding:8px 4px;gap:7px}
-  .tondo{width:42px;height:42px}
-  #btn-mic{width:50px;height:50px}
+  #app.risveglio #colonna-sx,#app.risveglio #colonna-dx{animation:none}
+}
+#app>*,main,#centro{min-width:0}
+#centro{width:100%}
+@media (max-width:700px){
+  #app{padding-left:10px;padding-right:10px}
+  #orologio,.spia{display:none}
+  header{grid-template-columns:1fr auto!important}
+  .destra{gap:5px}
+  header{grid-template-columns:auto 1fr auto;gap:6px}
+  #orologio .ora{font-size:18px}
+  #orologio .data{display:none}
+  .marchio b{font-size:13px;letter-spacing:.28em}
+  .marchio span,.spia span{display:none}
+  .marchio svg{width:28px;height:28px}
+  .icona-btn{padding:7px 7px;min-width:34px}
+  #sub-jarvis{font-size:18px}
+  #sottotitoli{min-height:70px}
+  #barra-input{gap:7px;padding:6px 2px}
+  .tondo{width:40px;height:40px}
+  #btn-mic{width:52px;height:52px}
 }
 </style>
 </head>
@@ -298,108 +333,150 @@ select.campo option{color:var(--testo);background:#061423}
 <div id="app" class="nascosto">
   <header>
     <div class="marchio">
-      <button class="icona-btn solo-mobile" id="apri-sistema" aria-label="Sistema">SIS</button>
-      <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#39d5ff" stroke-width="1.5" stroke-dasharray="70 8 10 8"/>
-        <circle cx="20" cy="20" r="11" fill="none" stroke="#a6f1ff" stroke-width="2"/><circle cx="20" cy="20" r="4" fill="#a6f1ff"/></svg>
-      <div><b>J.A.R.V.I.S.</b><span>Assistente personale</span></div>
+      <button class="icona-btn solo-mobile" id="apri-info" aria-label="Pannelli">☰</button>
+      <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="#1fc8ff" stroke-width="1.2" stroke-dasharray="3 2"/>
+        <circle cx="20" cy="20" r="14" fill="none" stroke="#1fc8ff" stroke-width="2" stroke-dasharray="20 6 6 6"/>
+        <polygon points="20,11 27.8,15.5 27.8,24.5 20,29 12.2,24.5 12.2,15.5" fill="none" stroke="#e6fbff" stroke-width="1.6"/><circle cx="20" cy="20" r="4" fill="#e6fbff"/></svg>
+      <div><b>J.A.R.V.I.S.</b><span>SISTEMA PERSONALE · ONLINE</span></div>
     </div>
     <div id="orologio"><div class="ora">--:--:--</div><div class="data">—</div></div>
     <div class="destra">
       <div class="spia" id="spia-rete"><i></i><span>ONLINE</span></div>
+      <button class="icona-btn" id="apri-registro" title="Conversazione">REG</button>
+      <button class="icona-btn solo-mobile" id="apri-memoria" title="Posta e memoria">MEM</button>
+      <button class="icona-btn" id="apri-sistema" title="Impostazioni">⚙</button>
       <button class="icona-btn" id="btn-standby" title="Standby: batti le mani due volte per svegliarmi">⏻</button>
-      <button class="icona-btn solo-mobile" id="apri-memoria" aria-label="Memoria">MEM</button>
     </div>
   </header>
 
   <main>
-    <!-- Pannello sistema -->
-    <aside id="pannello-sistema">
-      <div class="pannello">
-        <div class="titolo-pannello">SISTEMA <small id="sessione">00:00:00</small></div>
-        <div class="corpo-pannello">
+    <!-- Colonna sinistra: meteo, agenda, sistema -->
+    <aside class="colonna" id="colonna-sx">
+      <section class="pannello">
+        <div class="testa"><span class="n">01</span>METEO<span class="linea"></span><small id="meteo-luogo">—</small></div>
+        <div class="corpo" id="meteo"><div class="vuoto">Imposta la tua città nelle impostazioni ⚙</div></div>
+      </section>
+      <section class="pannello">
+        <div class="testa"><span class="n">02</span>AGENDA<span class="linea"></span><small>OGGI</small></div>
+        <div class="corpo" id="agenda"><div class="vuoto">Carico gli impegni…</div></div>
+      </section>
+      <section class="pannello">
+        <div class="testa"><span class="n">03</span>SISTEMA<span class="linea"></span><small id="sessione">00:00:00</small></div>
+        <div class="corpo">
           <div class="riga"><span>CERVELLO</span><b id="d-cervello">—</b></div>
           <div class="riga"><span>MODELLO</span><b id="d-modello">—</b></div>
           <div class="riga"><span>LATENZA</span><b id="d-latenza">—</b></div>
-          <div class="riga"><span>RICORDI</span><b id="d-ricordi">—</b></div>
+          <div class="riga"><span>MOTORE VOCE</span><b id="d-motore">—</b></div>
           <div class="riga"><span>INGRESSO VOCE</span><b id="d-voce-in">—</b></div>
           <div class="riga"><span>RICERCA WEB</span><b id="d-ricerca">—</b></div>
-          <div class="riga"><span>COMPUTER</span><b id="d-pc">—</b></div>
-          <div class="riga"><span>MOTORE VOCE</span><b id="d-motore">—</b></div>
           <div class="etichetta">ATTIVITÀ NEURALE</div>
           <div id="barre"></div>
-          <div class="etichetta">TEMPO DI RISPOSTA</div>
           <canvas id="grafico-latenza"></canvas>
-
-          <div class="etichetta">VOCE DI JARVIS</div>
-          <select id="scelta-voce" class="campo"></select>
-          <div id="riga-tono" style="margin-top:8px">
-            <select id="scelta-velocita" class="campo">
-              <option value="0.9">Velocità: lenta</option>
-              <option value="1">Velocità: normale</option>
-              <option value="1.1">Velocità: un po' più veloce</option>
-              <option value="1.2">Velocità: veloce</option>
-            </select>
-          </div>
-          <div class="interruttore"><span>Risposte a voce</span><input type="checkbox" id="opt-voce" checked><label for="opt-voce"></label></div>
-          <div class="interruttore"><span>Battimani 👏👏<br><small style="opacity:.7">sveglia Jarvis battendo le mani</small></span><input type="checkbox" id="opt-battimani"><label for="opt-battimani"></label></div>
-          <select id="scelta-sensibilita" class="campo" style="margin-bottom:6px">
-            <option value="bassa">Sensibilità mani: bassa (stanza rumorosa)</option>
-            <option value="media">Sensibilità mani: media</option>
-            <option value="alta">Sensibilità mani: alta (stanza silenziosa)</option>
-          </select>
-          <div class="interruttore"><span>Ragionamento profondo<br><small style="opacity:.7">più intelligente ma più lento</small></span><input type="checkbox" id="opt-profondo"><label for="opt-profondo"></label></div>
-          <div class="interruttore"><span>Leggi anche le risposte scritte</span><input type="checkbox" id="opt-leggi-tutto"><label for="opt-leggi-tutto"></label></div>
-
-          <div class="bottoni-sistema">
-            <button class="bottone" id="btn-prova-voce">PROVA VOCE</button>
-            <button class="bottone" id="btn-nuova">NUOVA CONVERSAZIONE</button>
-            <button class="bottone rosso" id="btn-esci">ESCI</button>
-          </div>
         </div>
-      </div>
+      </section>
     </aside>
 
     <!-- Centro -->
     <section id="centro">
       <div id="nucleo-box">
         <canvas id="nucleo" title="Tocca per parlare con Jarvis"></canvas>
-        <div class="dato a">SYS <b id="x1">98.2%</b><br>NET <b id="x2">ONLINE</b></div>
-        <div class="dato b">CPU <b id="x3">12%</b><br>MEM <b id="x4">0</b></div>
-        <div class="dato c">LAT <b id="x5">45.46</b><br>LON <b id="x6">9.18</b></div>
-        <div class="dato d">FREQ <b id="x7">440 Hz</b><br>CORE <b id="x8">STABILE</b></div>
+        <div class="dato"><b id="x1"></b><b id="x2"></b><b id="x3"></b><b id="x4"></b><b id="x7"></b><b id="x8"></b></div>
       </div>
       <div id="stato-testo">IN ATTESA</div>
-      <div id="registro-box" class="pannello">
-        <div class="titolo-pannello">REGISTRO CONVERSAZIONE <small id="conteggio">0 MSG</small></div>
-        <div id="registro"></div>
-        <form id="barra-input">
-          <button type="button" class="tondo" id="btn-conv" title="Modalità conversazione: parli, lui risponde e torna ad ascoltarti">
-            <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 21v-6h6l-2.3 2.3A7 7 0 0 0 19 12"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 3v6h-6l2.3-2.3A7 7 0 0 0 5 12"/></svg>
-          </button>
-          <button type="button" class="tondo" id="btn-mic" title="Parla">
-            <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-          </button>
-          <textarea id="testo-input" class="campo" rows="1" placeholder="Scrivi a Jarvis…"></textarea>
-          <button type="submit" class="tondo" id="btn-invia" title="Invia">
-            <svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg>
-          </button>
-        </form>
-      </div>
+      <div id="azione-centro"></div>
+      <div id="sottotitoli"><div id="sub-utente"></div><div id="sub-jarvis"></div></div>
+      <form id="barra-input">
+        <button type="button" class="tondo" id="btn-conv" title="Modalità conversazione: parli, lui risponde e torna ad ascoltarti">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 21v-6h6l-2.3 2.3A7 7 0 0 0 19 12"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 3v6h-6l2.3-2.3A7 7 0 0 0 5 12"/></svg>
+        </button>
+        <button type="button" class="tondo" id="btn-mic" title="Parla">
+          <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <textarea id="testo-input" class="campo" rows="1" placeholder="Scrivi a Jarvis…"></textarea>
+        <button type="submit" class="tondo" id="btn-invia" title="Invia">
+          <svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg>
+        </button>
+      </form>
     </section>
 
-    <!-- Pannello memoria -->
-    <aside id="pannello-memoria">
-      <div class="pannello">
-        <div class="titolo-pannello">MEMORIA <small id="m-conteggio">0</small></div>
-        <div class="corpo-pannello"><ul id="lista-ricordi"></ul></div>
-        <form id="form-ricordo">
-          <input id="nuovo-ricordo" class="campo" placeholder="Aggiungi un ricordo…" maxlength="500">
-          <button class="bottone" type="submit">+</button>
-        </form>
-      </div>
+    <!-- Colonna destra: posta, memoria, computer -->
+    <aside class="colonna" id="colonna-dx">
+      <section class="pannello">
+        <div class="testa"><span class="n">04</span>POSTA<span class="linea"></span><small>GMAIL</small></div>
+        <div class="corpo" id="posta"><div class="vuoto">Controllo la posta…</div></div>
+      </section>
+      <section class="pannello">
+        <div class="testa"><span class="n">05</span>MEMORIA<span class="linea"></span><small id="m-conteggio">0</small></div>
+        <div class="corpo">
+          <ul id="lista-ricordi"></ul>
+          <form id="form-ricordo">
+            <input id="nuovo-ricordo" class="campo" placeholder="Aggiungi un ricordo…" maxlength="500">
+            <button class="bottone" type="submit">+</button>
+          </form>
+        </div>
+      </section>
+      <section class="pannello">
+        <div class="testa"><span class="n">06</span>COMPUTER<span class="linea"></span><small id="d-pc">—</small></div>
+        <div class="corpo">
+          <div class="riga"><span>RICORDI</span><b id="d-ricordi">—</b></div>
+          <div class="riga"><span>BATTERIA</span><b id="d-batteria">—</b></div>
+          <div class="riga"><span>RETE</span><b id="d-rete">—</b></div>
+        </div>
+      </section>
     </aside>
   </main>
 </div>
+
+<!-- ======== IMPOSTAZIONI ======== -->
+<aside class="cassetto destra" id="pannello-sistema">
+  <section class="pannello">
+    <div class="testa"><span class="n">⚙</span>IMPOSTAZIONI<span class="linea"></span><button class="chiudi" data-chiudi>✕</button></div>
+    <div class="corpo">
+      <div class="etichetta">VOCE DI JARVIS</div>
+      <select id="scelta-voce" class="campo"></select>
+      <div id="riga-tono" style="margin-top:8px">
+        <select id="scelta-velocita" class="campo">
+          <option value="0.9">Velocità: lenta</option>
+          <option value="1">Velocità: normale</option>
+          <option value="1.1">Velocità: un po' più veloce</option>
+          <option value="1.2">Velocità: veloce</option>
+        </select>
+      </div>
+      <div class="interruttore"><span>Risposte a voce</span><input type="checkbox" id="opt-voce" checked><label for="opt-voce"></label></div>
+      <div class="interruttore"><span>Leggi anche le risposte scritte</span><input type="checkbox" id="opt-leggi-tutto"><label for="opt-leggi-tutto"></label></div>
+      <div class="interruttore"><span>Usa la scheda video per la voce<br><small>più veloce, scarica circa 320 MB</small></span><input type="checkbox" id="opt-gpu"><label for="opt-gpu"></label></div>
+
+      <div class="etichetta">CERVELLO</div>
+      <div class="interruttore"><span>Ragionamento profondo<br><small>più intelligente ma più lento</small></span><input type="checkbox" id="opt-profondo"><label for="opt-profondo"></label></div>
+
+      <div class="etichetta">RISVEGLIO</div>
+      <div class="interruttore"><span>Battimani 👏👏<br><small>sveglia Jarvis battendo le mani</small></span><input type="checkbox" id="opt-battimani"><label for="opt-battimani"></label></div>
+      <select id="scelta-sensibilita" class="campo">
+        <option value="bassa">Sensibilità mani: bassa (stanza rumorosa)</option>
+        <option value="media">Sensibilità mani: media</option>
+        <option value="alta">Sensibilità mani: alta (stanza silenziosa)</option>
+      </select>
+
+      <div class="etichetta">METEO</div>
+      <form id="form-citta"><input id="citta" class="campo" placeholder="La tua città (es. Milano)"><button class="bottone" type="submit">OK</button></form>
+
+      <div class="bottoni-sistema">
+        <button class="bottone" id="btn-prova-voce">PROVA VOCE</button>
+        <button class="bottone" id="btn-nuova">NUOVA CONVERSAZIONE</button>
+        <button class="bottone rosso" id="btn-esci">ESCI</button>
+      </div>
+    </div>
+  </section>
+</aside>
+
+<!-- ======== REGISTRO CONVERSAZIONE ======== -->
+<aside class="cassetto destra" id="registro-box">
+  <section class="pannello">
+    <div class="testa"><span class="n">≡</span>CONVERSAZIONE<span class="linea"></span><small id="conteggio">0 MSG</small><button class="chiudi" data-chiudi>✕</button></div>
+    <div id="registro"></div>
+  </section>
+</aside>
+
 <div id="velo" class="nascosto"></div>
 
 <!-- ======== STANDBY ======== -->
@@ -554,10 +631,14 @@ async function entra(conSaluto) {
   mostraRicordi(ricordi.ricordi || []);
 
   $("#registro").innerHTML = ""; S.nMsg = 0;
+  S.storia = true;
   (storia.messaggi || []).forEach(m => {
     if (m.ruolo === "separatore") aggiungiSeparatore();
     else aggiungiMessaggio(m.ruolo === "utente" ? "utente" : "jarvis", m.testo, m.data ? m.data.slice(-5) : "");
   });
+  S.storia = false;
+  avviaPannelli();
+  if (!IOS || leggi("jarvis_kokoro_scaricata")) setTimeout(() => voceKokoro() && Kokoro.prepara().catch(() => {}), 1200);
   avviaBattimaniSePossibile();
   registraAttivita();
   const saluto = salutoOra() + (S.nome ? ", " + S.nome : "") + ". Sono operativo. Come posso aiutarti?";
@@ -709,14 +790,17 @@ function mostraAzione(az) {
   div.querySelector(".conferma").onclick = () => { sbloccaAudio(); confermaAzione(false); };
   div.querySelector(".rosso").onclick = () => annullaAzione(false);
   div.dataset.id = az.id;
-  $("#registro").appendChild(div);
-  $("#registro").scrollTop = $("#registro").scrollHeight;
+  const centro = $("#azione-centro");
+  centro.innerHTML = "";
+  centro.appendChild(div);
 }
 
 function chiudiScheda(div, esito) {
   div.classList.add("chiusa");
   const p = div.querySelector(".pulsanti");
   if (p) p.outerHTML = '<div class="intestazione" style="margin:0">' + (esito || "ANNULLATA") + '</div>';
+  // dopo un attimo la scheda passa nel registro della conversazione
+  setTimeout(() => { if (div.parentNode === $("#azione-centro")) { $("#registro").appendChild(div); } }, 2500);
 }
 
 async function confermaAzione(aVoce) {
@@ -780,14 +864,36 @@ function aggiungiMessaggio(ruolo, testo, ora, errore) {
   }
   $("#registro").appendChild(div);
   $("#registro").scrollTop = $("#registro").scrollHeight;
+  if (!S.storia) sottotitolo(ruolo, testo, errore);
   return div;
 }
-function aggiornaBolla(div, testo) { const c = div.querySelector(".testo"); if (c) c.innerHTML = escapeHtml(testo); }
+function aggiornaBolla(div, testo) { const c = div.querySelector(".testo"); if (c) c.innerHTML = escapeHtml(testo); sottotitolo("utente", testo); }
+
+/* Sottotitoli in stile film sotto il reattore, con effetto macchina da scrivere */
+let timerScrittura = null;
+function sottotitolo(ruolo, testo, errore) {
+  if (ruolo === "utente") { $("#sub-utente").textContent = testo; $("#sub-jarvis").innerHTML = ""; return; }
+  const el = $("#sub-jarvis");
+  clearInterval(timerScrittura);
+  const pulito = testoParlato(testo);
+  if (ruolo === "sistema") { el.textContent = pulito; el.style.color = errore ? "var(--err)" : ""; return; }
+  el.style.color = "";
+  let i = 0;
+  const passo = Math.max(1, Math.round(pulito.length / 90));
+  timerScrittura = setInterval(() => {
+    i = Math.min(pulito.length, i + passo);
+    el.textContent = pulito.slice(0, i);
+    el.scrollTop = el.scrollHeight;
+    if (i >= pulito.length) clearInterval(timerScrittura);
+  }, 18);
+}
 function aggiungiSeparatore() {
   const d = document.createElement("div"); d.className = "msg separatore"; d.textContent = "— NUOVA CONVERSAZIONE —";
   $("#registro").appendChild(d);
 }
 function aggiungiAttesa() {
+  clearInterval(timerScrittura);
+  $("#sub-jarvis").innerHTML = '<span class="cursore"></span>';
   const d = document.createElement("div");
   d.className = "msg jarvis";
   d.innerHTML = '<div class="intestazione">JARVIS · ELABORAZIONE</div><div class="digita"><i></i><i></i><i></i></div>';
@@ -1008,7 +1114,11 @@ async function parla(testo, inglese) {
     } catch (e) {
       if (mio !== codaVoce) return;
       console.warn("Kokoro non disponibile:", e.message);
-      notifica("VOCE", "La voce Kokoro non è disponibile su questo dispositivo (" + e.message.slice(0, 80) + "): uso la voce del dispositivo.");
+      $("#d-motore").textContent = "KOKORO ERRORE"; $("#d-motore").title = e.message;
+      if (!Kokoro.erroreMostrato) {
+        Kokoro.erroreMostrato = true;
+        notifica("VOCE", "Kokoro non riesce a partire (" + e.message.slice(0, 90) + "). Per ora uso la voce di Windows.");
+      }
       return parlaDispositivo(inglese || testo, mio, inglese ? "en-GB" : "it-IT");
     }
   }
@@ -1081,30 +1191,41 @@ function parlaDispositivo(testo, mio, lingua) {
    Lavora in un "worker" separato, così l'interfaccia non si blocca.
    --------------------------------------------------------------- */
 const Kokoro = {
-  worker: null, pronto: null, attese: {}, n: 0,
+  worker: null, pronto: null, attese: {}, n: 0, motore: "", erroreMostrato: false,
   codice: `
     import { KokoroTTS } from "https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js";
-    let caricamento = null;
+    let caricamento = null, motore = "";
+    const MODELLO = "onnx-community/Kokoro-82M-v1.0-ONNX";
+    const opz = (dev, dt) => ({ device: dev, dtype: dt, progress_callback: p => {
+      if (p && p.status === "progress" && /onnx/.test(p.file || "")) self.postMessage({ tipo: "progresso", perc: Math.round(p.progress || 0) });
+    } });
     function carica(device, dtype) {
       if (!caricamento) caricamento = (async () => {
-        const opz = (dev, dt) => ({ device: dev, dtype: dt, progress_callback: p => {
-          if (p && p.status === "progress" && /onnx/.test(p.file || "")) self.postMessage({ tipo: "progresso", perc: Math.round(p.progress || 0) });
-        } });
-        try { return await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", opz(device, dtype)); }
-        catch (e) {
-          if (device === "wasm") throw e;
-          self.postMessage({ tipo: "info", testo: "webgpu non disponibile, uso wasm" });
-          return await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", opz("wasm", "q8"));
+        if (device === "webgpu") {
+          try { const t = await KokoroTTS.from_pretrained(MODELLO, opz("webgpu", "fp32")); motore = "webgpu"; return t; }
+          catch (e) { self.postMessage({ tipo: "info", testo: "scheda video non disponibile: " + (e && e.message || e) }); }
         }
-      })();
+        const t = await KokoroTTS.from_pretrained(MODELLO, opz("wasm", "q8")); motore = "wasm"; return t;
+      })().then(t => { self.postMessage({ tipo: "motore", motore }); return t; });
       return caricamento;
+    }
+    async function genera(m) {
+      const tts = await carica(m.device, m.dtype);
+      return await tts.generate(m.testo, { voice: m.voce, speed: m.velocita || 1 });
     }
     self.onmessage = async (e) => {
       const m = e.data;
       try {
-        const tts = await carica(m.device, m.dtype);
-        if (m.tipo === "prepara") { self.postMessage({ tipo: "pronto", id: m.id }); return; }
-        const a = await tts.generate(m.testo, { voice: m.voce, speed: m.velocita || 1 });
+        if (m.tipo === "prepara") { await carica(m.device, m.dtype); self.postMessage({ tipo: "pronto", id: m.id }); return; }
+        let a;
+        try { a = await genera(m); }
+        catch (err) {
+          // se la scheda video sbaglia, si riparte con il processore e si riprova una volta
+          if (motore !== "webgpu") throw err;
+          self.postMessage({ tipo: "info", testo: "errore con la scheda video, passo al processore: " + (err && err.message || err) });
+          caricamento = null;
+          a = await genera(Object.assign({}, m, { device: "wasm", dtype: "q8" }));
+        }
         const pcm = a.audio;
         self.postMessage({ tipo: "audio", id: m.id, audio: pcm, sr: a.sampling_rate || 24000 }, [pcm.buffer]);
       } catch (err) {
@@ -1119,16 +1240,22 @@ const Kokoro = {
       const m = e.data;
       if (m.tipo === "progresso") { $("#d-motore").textContent = "SCARICO " + m.perc + "%"; return; }
       if (m.tipo === "info") { console.info("Kokoro:", m.testo); return; }
+      if (m.tipo === "motore") { this.motore = m.motore; return; }
       const att = this.attese[m.id]; if (!att) return;
       delete this.attese[m.id];
       if (m.tipo === "errore") att.rifiuta(new Error(m.messaggio)); else att.risolvi(m);
     };
-    this.worker.onerror = e => { Object.values(this.attese).forEach(a => a.rifiuta(new Error(e.message || "worker"))); this.attese = {}; };
+    this.worker.onerror = e => {
+      const err = new Error("il motore vocale non si avvia (" + (e.message || "worker") + ")");
+      Object.values(this.attese).forEach(a => a.rifiuta(err)); this.attese = {};
+      this.worker = null; this.pronto = null;
+    };
   },
+  riavvia() { if (this.worker) this.worker.terminate(); this.worker = null; this.pronto = null; this.attese = {}; },
   chiedi(msg) {
     this.avvia();
     const id = ++this.n;
-    const gpu = !!navigator.gpu && !IOS;
+    const gpu = $("#opt-gpu").checked && !!navigator.gpu && !IOS;
     return new Promise((risolvi, rifiuta) => {
       this.attese[id] = { risolvi, rifiuta };
       this.worker.postMessage(Object.assign({ id, device: gpu ? "webgpu" : "wasm", dtype: gpu ? "fp32" : "q8" }, msg));
@@ -1136,23 +1263,42 @@ const Kokoro = {
   },
   prepara() {
     if (!this.pronto) {
-      if (!leggi("jarvis_kokoro_scaricata")) notifica("VOCE", "Preparo la voce Kokoro: la scarico una sola volta (circa 90 MB).");
+      if (!leggi("jarvis_kokoro_scaricata")) notifica("VOCE", "Preparo la voce Kokoro: la scarico una sola volta.");
       $("#d-motore").textContent = "PREPARAZIONE";
-      this.pronto = this.chiedi({ tipo: "prepara" }).then(r => {
-        scrivi("jarvis_kokoro_scaricata", "1");
-        $("#d-motore").textContent = "KOKORO PRONTA";
-        return r;
-      }).catch(e => { this.pronto = null; $("#d-motore").textContent = "KOKORO ERRORE"; throw e; });
+      const voce = ($("#scelta-voce").value || VOCE_PREDEFINITA).replace(/^kk:/, "");
+      this.pronto = this.chiedi({ tipo: "prepara" })
+        // "riscaldamento": una frase di prova, così la prima risposta vera è subito veloce
+        .then(() => { const t0 = performance.now(); return this.chiedi({ tipo: "genera", testo: "Ready.", voce, velocita: 1 }).then(() => performance.now() - t0); })
+        .then(ms => {
+          scrivi("jarvis_kokoro_scaricata", "1");
+          $("#d-motore").textContent = "KOKORO · " + (this.motore || "wasm").toUpperCase() + " · " + (ms / 1000).toFixed(1) + "s";
+          return true;
+        }).catch(e => {
+          this.pronto = null;
+          $("#d-motore").textContent = "KOKORO ERRORE";
+          $("#d-motore").title = e.message;
+          throw e;
+        });
     }
     return this.pronto;
   },
   genera(testo, voce, velocita) { return this.prepara().then(() => this.chiedi({ tipo: "genera", testo, voce, velocita })); }
 };
+$("#opt-gpu").checked = leggi("jarvis_gpu") === "1";
+$("#opt-gpu").onchange = e => { scrivi("jarvis_gpu", e.target.checked ? "1" : "0"); Kokoro.riavvia(); Kokoro.prepara().catch(() => {}); };
 
 function frasiInglesi(testo) {
-  return (testo.match(/[^.!?]+[.!?]+["')]*\s*|[^.!?]+$/g) || [testo])
-    .reduce((acc, f) => { const u = acc[acc.length - 1]; if (u && u.length < 60) acc[acc.length - 1] = u + f; else acc.push(f); return acc; }, [])
-    .map(f => f.trim()).filter(Boolean);
+  const frasi = (testo.match(/[^.!?]+[.!?]+["')]*\s*|[^.!?]+$/g) || [testo]).map(f => f.trim()).filter(Boolean);
+  if (!frasi.length) return [];
+  // la prima parte è corta, così la voce parte subito; le altre vengono unite
+  let prima = frasi.shift();
+  if (prima.length > 90) {
+    let v = prima.lastIndexOf(", ", 90);
+    if (v < 20) v = prima.lastIndexOf(" ", 70);
+    if (v > 15) { frasi.unshift(prima.slice(v + 1).trim()); prima = prima.slice(0, v + 1).trim(); }
+  }
+  const resto = frasi.reduce((acc, f) => { const u = acc[acc.length - 1]; if (u && u.length < 70) acc[acc.length - 1] = u + " " + f; else acc.push(f); return acc; }, []);
+  return [prima].concat(resto);
 }
 
 function floatInInt16(f) {
@@ -1161,7 +1307,30 @@ function floatInInt16(f) {
   return out;
 }
 
+let analizzatoreVoce = null;
+function collegaAnalizzatore() {
+  if (analizzatoreVoce !== null || IOS) return;
+  const ctx = ottieniContestoAudio();
+  if (!ctx || ctx.state !== "running") return;
+  try {
+    const src = ctx.createMediaElementSource(lettore), an = ctx.createAnalyser();
+    an.fftSize = 512; src.connect(an); an.connect(ctx.destination);
+    analizzatoreVoce = an;
+    const dati = new Uint8Array(an.fftSize);
+    (function misura() {
+      requestAnimationFrame(misura);
+      if (S.stato !== "parla") { S.livelloVero = false; return; }
+      an.getByteTimeDomainData(dati);
+      let e = 0; for (let i = 0; i < dati.length; i++) { const x = (dati[i] - 128) / 128; e += x * x; }
+      S.livelloVero = true;
+      S.livello = Math.max(S.livello, Math.min(1, Math.sqrt(e / dati.length) * 5));
+    })();
+  } catch (e) { analizzatoreVoce = false; }
+}
+
 function suonaPcm(pcm, freq, mio) {
+  collegaAnalizzatore();
+  const c = contestoAudio; if (c && c.state === "suspended" && analizzatoreVoce) c.resume().catch(() => {});
   return new Promise(risolvi => {
     if (mio !== codaVoce) return risolvi();
     const url = URL.createObjectURL(pcmInWav(pulisciAudio(pcm, freq), freq));
@@ -1366,10 +1535,10 @@ function codificaWav(pezzi, daFreq, aFreq) {
    Stato visivo
    --------------------------------------------------------------- */
 const STATI = {
-  inattivo:     { testo: "IN ATTESA",     colore: [57, 213, 255] },
+  inattivo:     { testo: "IN ATTESA",     colore: [31, 200, 255] },
   ascolto:      { testo: "TI ASCOLTO",    colore: [77, 255, 195] },
   elaborazione: { testo: "ELABORAZIONE",  colore: [255, 181, 71] },
-  parla:        { testo: "STO PARLANDO",  colore: [120, 225, 255] },
+  parla:        { testo: "STO PARLANDO",  colore: [110, 225, 255] },
   errore:       { testo: "ANOMALIA",      colore: [255, 77, 106] }
 };
 function impostaStato(s) {
@@ -1380,15 +1549,16 @@ function impostaStato(s) {
   $("#x8").textContent = s === "errore" ? "ANOMALIA" : s === "elaborazione" ? "ATTIVO" : "STABILE";
 }
 
-/* Il nucleo animato (disegno originale, a cerchi concentrici) */
+/* Il reattore animato (disegno originale): anelli graduati, segmenti luminosi,
+   testo che ruota, onda della voce, quadranti negli angoli */
 function avviaNucleo(canvas, compatto) {
   const g = canvas.getContext("2d");
-  let colore = [57, 213, 255], t = 0, vel = 1;
-  const barre = new Array(120).fill(0);
+  let colore = [31, 200, 255], t = 0, vel = 1, ultimo = performance.now();
+  const barre = new Array(128).fill(0);
+  const segmenti = new Array(72).fill(0);
   function dimensiona() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (!compatto) {
-      // il nucleo resta sempre perfettamente rotondo
       // misure "vere" del riquadro (non deformate dalle animazioni)
       const box = canvas.parentElement;
       const lato = Math.floor(Math.min(box.clientWidth, box.clientHeight));
@@ -1400,91 +1570,156 @@ function avviaNucleo(canvas, compatto) {
   window.addEventListener("resize", dimensiona);
   if (window.ResizeObserver) new ResizeObserver(dimensiona).observe(compatto ? canvas : canvas.parentElement);
   setTimeout(dimensiona, 50);
-  function disegna() {
-    requestAnimationFrame(disegna);
+
+  function frame(ora) {
+    requestAnimationFrame(frame);
     if (!canvas.offsetParent) return;
-    const W = canvas.width, H = canvas.height, cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 * 0.96;
+    const dt = Math.min(0.05, (ora - ultimo) / 1000); ultimo = ora;
+    const W = canvas.width, H = canvas.height; if (!W) return;
+    const cx = W / 2, cy = H / 2, L = Math.min(W, H), R = L / 2 * (compatto ? 0.96 : 0.8);
     const stato = compatto ? "inattivo" : S.stato;
     const obiettivo = STATI[stato].colore;
     colore = colore.map((c, i) => c + (obiettivo[i] - c) * 0.06);
     const col = a => `rgba(${colore[0] | 0},${colore[1] | 0},${colore[2] | 0},${a})`;
+    const bianco = a => `rgba(230,251,255,${a})`;
     const velObiettivo = stato === "elaborazione" ? 4 : stato === "ascolto" ? 1.8 : stato === "parla" ? 1.5 : 1;
     vel += (velObiettivo - vel) * 0.05;
-    t += 0.016 * vel;
+    t += dt * vel;
     if (!compatto) {
       if (stato === "elaborazione") S.livello = Math.max(S.livello, 0.35 + 0.25 * Math.sin(t * 6));
-      if (stato === "parla") S.livello = Math.max(S.livello, 0.25 + 0.2 * Math.abs(Math.sin(t * 9)));
+      if (stato === "parla" && !S.livelloVero) S.livello = Math.max(S.livello, 0.25 + 0.2 * Math.abs(Math.sin(t * 9)));
       if (stato === "ascolto" && USA_WEBSPEECH) S.livello = Math.max(S.livello, 0.15 + 0.1 * Math.sin(t * 5));
-      S.livello *= 0.92;
+      S.livello *= 0.9;
     }
     const lv = compatto ? 0.15 + 0.1 * Math.sin(t * 2) : S.livello;
+    const lw = n => Math.max(1, n * L / 600);
 
     g.clearRect(0, 0, W, H);
-    g.lineCap = "round";
+    g.lineCap = "butt";
 
-    // alone centrale
-    const alone = g.createRadialGradient(cx, cy, 0, cx, cy, R * (0.42 + lv * 0.15));
-    alone.addColorStop(0, col(0.55 + lv * 0.4)); alone.addColorStop(0.35, col(0.18 + lv * 0.2)); alone.addColorStop(1, col(0));
-    g.fillStyle = alone; g.beginPath(); g.arc(cx, cy, R * 0.62, 0, Math.PI * 2); g.fill();
+    // alone
+    const alone = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.05);
+    alone.addColorStop(0, col(0.32 + lv * 0.3)); alone.addColorStop(0.25, col(0.1 + lv * 0.1)); alone.addColorStop(0.7, col(0.03)); alone.addColorStop(1, col(0));
+    g.fillStyle = alone; g.beginPath(); g.arc(cx, cy, R * 1.05, 0, 7); g.fill();
 
-    // anello di tacche esterno
-    g.save(); g.translate(cx, cy); g.rotate(t * 0.08);
-    for (let i = 0; i < 144; i++) {
-      const a = i / 144 * Math.PI * 2, lungo = i % 12 === 0, l = lungo ? R * 0.06 : R * 0.025;
-      g.strokeStyle = col(lungo ? 0.9 : 0.35); g.lineWidth = lungo ? 2 : 1;
-      g.beginPath(); g.moveTo(Math.cos(a) * (R - l), Math.sin(a) * (R - l)); g.lineTo(Math.cos(a) * R, Math.sin(a) * R); g.stroke();
+    // mirino tenue
+    if (!compatto) {
+      g.strokeStyle = col(0.12); g.lineWidth = lw(1);
+      g.beginPath(); g.moveTo(cx - R * 1.22, cy); g.lineTo(cx - R * 0.5, cy); g.moveTo(cx + R * 0.5, cy); g.lineTo(cx + R * 1.22, cy);
+      g.moveTo(cx, cy - R * 1.22); g.lineTo(cx, cy - R * 0.5); g.moveTo(cx, cy + R * 0.5); g.lineTo(cx, cy + R * 1.22); g.stroke();
+    }
+
+    // 1. scala graduata esterna con i gradi
+    g.save(); g.translate(cx, cy); g.rotate(t * 0.03);
+    for (let i = 0; i < 180; i++) {
+      const a = i / 180 * Math.PI * 2, lungo = i % 5 === 0, l = lungo ? R * 0.05 : R * 0.022;
+      g.strokeStyle = col(lungo ? 0.75 : 0.3); g.lineWidth = lw(lungo ? 1.6 : 1);
+      g.beginPath(); g.moveTo(Math.cos(a) * R, Math.sin(a) * R); g.lineTo(Math.cos(a) * (R - l), Math.sin(a) * (R - l)); g.stroke();
+    }
+    if (!compatto) {
+      g.fillStyle = col(0.55); g.font = `${Math.max(8, R * 0.038)}px "Share Tech Mono", monospace`; g.textAlign = "center"; g.textBaseline = "middle";
+      for (let k = 0; k < 12; k++) {
+        const a = k / 12 * Math.PI * 2 - Math.PI / 2;
+        g.save(); g.rotate(a + Math.PI / 2); g.fillText(String(k * 30).padStart(3, "0"), 0, -R * 1.06); g.restore();
+      }
+    }
+    g.restore();
+    g.strokeStyle = col(0.35); g.lineWidth = lw(1); g.beginPath(); g.arc(cx, cy, R * 0.93, 0, 7); g.stroke();
+
+    // 2. anello di segmenti che si accendono in sequenza
+    const testa = (t * 0.9) % (Math.PI * 2);
+    g.save(); g.translate(cx, cy);
+    for (let i = 0; i < segmenti.length; i++) {
+      const a0 = i / segmenti.length * Math.PI * 2, a1 = a0 + Math.PI * 2 / segmenti.length * 0.72;
+      let dist = (testa - a0) % (Math.PI * 2); if (dist < 0) dist += Math.PI * 2;
+      const scia = Math.max(0, 1 - dist / 2.2);
+      const obiettivoSeg = 0.12 + scia * 0.75 + lv * 0.4 * (0.5 + 0.5 * Math.sin(i * 1.7 + t * 6));
+      segmenti[i] += (obiettivoSeg - segmenti[i]) * 0.25;
+      g.fillStyle = col(Math.min(1, segmenti[i]));
+      g.beginPath(); g.arc(0, 0, R * 0.9, a0, a1); g.arc(0, 0, R * 0.83, a1, a0, true); g.closePath(); g.fill();
     }
     g.restore();
 
-    // archi segmentati
-    const arco = (r, inizio, lunghezza, spessore, alfa) => {
-      g.strokeStyle = col(alfa); g.lineWidth = spessore; g.beginPath(); g.arc(cx, cy, r, inizio, inizio + lunghezza); g.stroke();
-    };
-    for (let k = 0; k < 3; k++) arco(R * 0.88, -t * 0.5 + k * 2.094, 1.25, R * 0.025, 0.75);
-    for (let k = 0; k < 6; k++) arco(R * 0.8, t * 0.9 + k * 1.047, 0.55, R * 0.008, 0.55);
-    g.strokeStyle = col(0.25); g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, R * 0.84, 0, Math.PI * 2); g.stroke();
+    // 3. archi spessi che girano in senso opposto
+    const arco = (r, ini, lung, sp, a) => { g.strokeStyle = col(a); g.lineWidth = sp; g.beginPath(); g.arc(cx, cy, r, ini, ini + lung); g.stroke(); };
+    for (let k = 0; k < 3; k++) arco(R * 0.775, -t * 0.45 + k * 2.094, 1.5, R * 0.03, 0.85);
+    for (let k = 0; k < 3; k++) arco(R * 0.775, -t * 0.45 + k * 2.094 + 1.6, 0.12, R * 0.03, 0.4);
+    g.strokeStyle = col(0.25); g.lineWidth = lw(1); g.beginPath(); g.arc(cx, cy, R * 0.735, 0, 7); g.stroke();
 
-    // punti in movimento
-    for (let k = 0; k < 4; k++) {
-      const a = t * (1.3 + k * 0.2) + k * 1.57, r = R * 0.84;
-      g.fillStyle = col(0.95); g.beginPath(); g.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, R * 0.012, 0, Math.PI * 2); g.fill();
+    // 4. testo che ruota lungo l'anello
+    if (!compatto) {
+      const frase = ("SISTEMA PERSONALE · " + (S.nome || "UTENTE").toUpperCase() + " · NUCLEO ONLINE · ").repeat(3);
+      const rT = R * 0.68, fs = Math.max(8, R * 0.036);
+      g.save(); g.translate(cx, cy); g.rotate(t * 0.12);
+      g.font = `${fs}px "Share Tech Mono", monospace`; g.fillStyle = col(0.55); g.textAlign = "center"; g.textBaseline = "middle";
+      const passo = (Math.PI * 2) / frase.length;
+      for (let i = 0; i < frase.length; i++) { g.save(); g.rotate(i * passo); g.fillText(frase[i], 0, -rT); g.restore(); }
+      g.restore();
     }
 
-    // anello reattivo alla voce
+    // 5. anello tratteggiato
+    g.save(); g.translate(cx, cy); g.rotate(-t * 0.6);
+    g.setLineDash([R * 0.02, R * 0.016]); g.strokeStyle = col(0.55); g.lineWidth = R * 0.012;
+    g.beginPath(); g.arc(0, 0, R * 0.62, 0, 7); g.stroke(); g.setLineDash([]); g.restore();
+
+    // 6. onda della voce tutt'intorno
     g.save(); g.translate(cx, cy);
     for (let i = 0; i < barre.length; i++) {
       const rumore = (Math.sin(i * 0.7 + t * 5) + Math.sin(i * 1.9 - t * 3.3)) * 0.25 + 0.5;
-      const obiettivoBarra = (0.04 + lv * 0.9 * rumore) * R * 0.2;
-      barre[i] += (obiettivoBarra - barre[i]) * 0.3;
-      const a = i / barre.length * Math.PI * 2 + t * 0.15, r0 = R * 0.6;
-      g.strokeStyle = col(0.45 + lv * 0.5); g.lineWidth = Math.max(1.5, R * 0.012);
-      g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
-      g.lineTo(Math.cos(a) * (r0 + barre[i]), Math.sin(a) * (r0 + barre[i])); g.stroke();
+      const ob = (0.03 + lv * 0.9 * rumore) * R * 0.14;
+      barre[i] += (ob - barre[i]) * 0.3;
+      const a = i / barre.length * Math.PI * 2 + t * 0.1, r0 = R * 0.47;
+      g.strokeStyle = col(0.4 + lv * 0.55); g.lineWidth = Math.max(1.2, R * 0.009);
+      g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a) * (r0 + barre[i]), Math.sin(a) * (r0 + barre[i])); g.stroke();
     }
     g.restore();
 
-    // anello tratteggiato
-    g.save(); g.translate(cx, cy); g.rotate(-t * 0.6);
-    g.setLineDash([R * 0.03, R * 0.025]); g.strokeStyle = col(0.6); g.lineWidth = R * 0.012;
-    g.beginPath(); g.arc(0, 0, R * 0.52, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+    // 7. anelli interni con nodi
+    g.strokeStyle = col(0.45); g.lineWidth = lw(1.2);
+    g.beginPath(); g.arc(cx, cy, R * 0.42, 0.2, Math.PI - 0.2); g.stroke();
+    g.beginPath(); g.arc(cx, cy, R * 0.42, Math.PI + 0.2, Math.PI * 2 - 0.2); g.stroke();
+    for (let k = 0; k < 2; k++) arco(R * 0.37, t * 1.5 + k * Math.PI, 2.1, R * 0.04, 0.85);
+    g.save(); g.translate(cx, cy); g.rotate(-t * 0.8);
+    for (let k = 0; k < 6; k++) { g.rotate(Math.PI / 3); g.fillStyle = bianco(0.75); g.fillRect(-R * 0.012, -R * 0.44, R * 0.024, R * 0.04); }
     g.restore();
 
-    // anello interno spesso
-    for (let k = 0; k < 2; k++) arco(R * 0.4, t * 1.6 + k * Math.PI, 2.2, R * 0.045, 0.85);
-    g.strokeStyle = col(0.4); g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, R * 0.33, 0, Math.PI * 2); g.stroke();
+    // 8. esagoni centrali
+    const esagono = (r, rot, a, sp) => {
+      g.save(); g.translate(cx, cy); g.rotate(rot); g.strokeStyle = a; g.lineWidth = sp; g.beginPath();
+      for (let i = 0; i <= 6; i++) { const an = i / 6 * Math.PI * 2; i ? g.lineTo(Math.cos(an) * r, Math.sin(an) * r) : g.moveTo(Math.cos(an) * r, Math.sin(an) * r); }
+      g.stroke(); g.restore();
+    };
+    esagono(R * (0.25 + lv * 0.03), t * 0.3, bianco(0.85), lw(2));
+    esagono(R * 0.18, -t * 0.5, col(0.7), lw(1.4));
 
-    // esagono centrale
-    g.save(); g.translate(cx, cy); g.rotate(t * 0.3);
-    g.strokeStyle = col(0.9); g.lineWidth = R * 0.01; g.beginPath();
-    for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI * 2, r = R * (0.2 + lv * 0.04); i ? g.lineTo(Math.cos(a) * r, Math.sin(a) * r) : g.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
-    g.stroke(); g.restore();
+    // 9. cuore luminoso
+    const cuore = g.createRadialGradient(cx, cy, 0, cx, cy, R * 0.2);
+    cuore.addColorStop(0, bianco(0.9 + lv * 0.1)); cuore.addColorStop(0.35, col(0.85)); cuore.addColorStop(1, col(0));
+    g.fillStyle = cuore; g.beginPath(); g.arc(cx, cy, R * (0.15 + lv * 0.06), 0, 7); g.fill();
 
-    // cuore luminoso
-    const cuore = g.createRadialGradient(cx, cy, 0, cx, cy, R * 0.16);
-    cuore.addColorStop(0, "rgba(255,255,255," + (0.85 + lv * 0.15) + ")"); cuore.addColorStop(0.4, col(0.9)); cuore.addColorStop(1, col(0));
-    g.fillStyle = cuore; g.beginPath(); g.arc(cx, cy, R * (0.13 + lv * 0.05), 0, Math.PI * 2); g.fill();
+    // 10. quadranti negli angoli
+    if (!compatto && L > 260) {
+      const lat = S.latenze.length ? S.latenze[S.latenze.length - 1] / 1000 : null;
+      const d = new Date();
+      const quadranti = [
+        { x: -1, y: -1, et: "LATENZA", val: lat == null ? "—" : lat.toFixed(1) + "s", p: lat == null ? 0 : Math.min(1, lat / 10) },
+        { x: 1, y: -1, et: "MEMORIA", val: String(S.ricordi.length || 0), p: Math.min(1, (S.ricordi.length || 0) / 100) },
+        { x: -1, y: 1, et: S.meteo ? "ESTERNO" : "SECONDI", val: S.meteo ? S.meteo.gradi + "°" : String(d.getSeconds()).padStart(2, "0"), p: S.meteo ? Math.min(1, Math.max(0, (S.meteo.gradi + 10) / 50)) : (d.getSeconds() + d.getMilliseconds() / 1000) / 60 },
+        { x: 1, y: 1, et: S.batteria != null ? "BATTERIA" : "SEGNALE", val: S.batteria != null ? S.batteria + "%" : (navigator.onLine ? "OK" : "NO"), p: S.batteria != null ? S.batteria / 100 : (navigator.onLine ? 1 : 0) }
+      ];
+      const rq = L * 0.075, off = L * 0.41;
+      quadranti.forEach(q => {
+        const qx = cx + q.x * off, qy = cy + q.y * off;
+        g.strokeStyle = col(0.2); g.lineWidth = lw(3); g.beginPath(); g.arc(qx, qy, rq, Math.PI * 0.75, Math.PI * 2.25); g.stroke();
+        g.strokeStyle = col(0.9); g.lineWidth = lw(3); g.beginPath(); g.arc(qx, qy, rq, Math.PI * 0.75, Math.PI * 0.75 + Math.PI * 1.5 * q.p); g.stroke();
+        g.strokeStyle = col(0.35); g.lineWidth = lw(1); g.beginPath(); g.arc(qx, qy, rq * 0.78, 0, 7); g.stroke();
+        g.fillStyle = bianco(0.92); g.textAlign = "center"; g.textBaseline = "middle";
+        g.font = `600 ${Math.max(10, rq * 0.42)}px Rajdhani, sans-serif`; g.fillText(q.val, qx, qy - rq * 0.05);
+        g.fillStyle = col(0.75); g.font = `${Math.max(7, rq * 0.2)}px "Share Tech Mono", monospace`; g.fillText(q.et, qx, qy + rq * 0.45);
+      });
+    }
   }
-  disegna();
+  requestAnimationFrame(frame);
 }
 
 /* ---------------------------------------------------------------
@@ -1534,6 +1769,7 @@ function aggiornaRete() {
   $("#spia-rete").classList.toggle("offline", !on);
   $("#spia-rete span").textContent = on ? "ONLINE" : "OFFLINE";
   $("#x2").textContent = on ? "ONLINE" : "OFFLINE";
+  if ($("#d-rete")) { $("#d-rete").textContent = on ? (navigator.connection && navigator.connection.effectiveType ? navigator.connection.effectiveType.toUpperCase() : "ONLINE") : "OFFLINE"; }
 }
 function notifica(titolo, testo) {
   const n = document.createElement("div");
@@ -1541,12 +1777,105 @@ function notifica(titolo, testo) {
   $("#notifiche").appendChild(n);
   setTimeout(() => { n.style.transition = "opacity .5s"; n.style.opacity = 0; setTimeout(() => n.remove(), 500); }, 4200);
 }
-function apriPannello(id) { $(id).classList.add("aperto"); $("#velo").classList.remove("nascosto"); }
+function apriPannello(id) {
+  const el = $(id);
+  // il velo scuro deve stare nello stesso "strato" del pannello, altrimenti lo coprirebbe
+  (el.closest("#app") ? $("#app") : document.body).appendChild($("#velo"));
+  el.classList.add("aperto"); $("#velo").classList.remove("nascosto");
+}
 function chiudiPannelli() { document.querySelectorAll("aside").forEach(a => a.classList.remove("aperto")); $("#velo").classList.add("nascosto"); }
 $("#apri-sistema").onclick = () => apriPannello("#pannello-sistema");
-$("#apri-memoria").onclick = () => apriPannello("#pannello-memoria");
+$("#apri-memoria").onclick = () => apriPannello("#colonna-dx");
+$("#apri-info").onclick = () => apriPannello("#colonna-sx");
+$("#apri-registro").onclick = () => { apriPannello("#registro-box"); $("#registro").scrollTop = $("#registro").scrollHeight; };
+document.querySelectorAll("[data-chiudi]").forEach(b => b.onclick = chiudiPannelli);
 $("#velo").onclick = chiudiPannelli;
 
+
+/* =====================================================================
+   PANNELLI: meteo (direttamente da Open-Meteo), agenda e posta (dal cervello),
+   batteria e rete del dispositivo
+   ===================================================================== */
+const METEO_ICONE = { 0: "☀", 1: "🌤", 2: "⛅", 3: "☁", 45: "🌫", 48: "🌫", 51: "🌦", 53: "🌦", 55: "🌧", 61: "🌦", 63: "🌧", 65: "🌧", 66: "🌧", 67: "🌧",
+  71: "🌨", 73: "🌨", 75: "❄", 77: "🌨", 80: "🌦", 81: "🌧", 82: "⛈", 85: "🌨", 86: "❄", 95: "⛈", 96: "⛈", 99: "⛈" };
+const METEO_TESTO = { 0: "sereno", 1: "quasi sereno", 2: "poco nuvoloso", 3: "coperto", 45: "nebbia", 48: "nebbia", 51: "pioviggine", 53: "pioviggine", 55: "pioviggine",
+  61: "pioggia debole", 63: "pioggia", 65: "pioggia forte", 66: "pioggia gelata", 67: "pioggia gelata", 71: "neve debole", 73: "neve", 75: "neve forte", 77: "nevischio",
+  80: "rovesci", 81: "rovesci", 82: "rovesci forti", 85: "neve", 86: "neve forte", 95: "temporale", 96: "temporale", 99: "temporale" };
+
+let pannelliAvviati = false;
+function avviaPannelli() {
+  $("#citta").value = leggi("jarvis_citta") || "";
+  caricaMeteo(); caricaCruscotto(); avviaBatteria(); aggiornaRete();
+  if (pannelliAvviati) return;
+  pannelliAvviati = true;
+  setInterval(() => { if (!document.hidden && S.token) caricaMeteo(); }, 30 * 60000);
+  setInterval(() => { if (!document.hidden && S.token) caricaCruscotto(); }, 5 * 60000);
+}
+
+$("#form-citta").addEventListener("submit", e => {
+  e.preventDefault();
+  scrivi("jarvis_citta", $("#citta").value.trim());
+  scrivi("jarvis_citta_coord", null);
+  caricaMeteo(true);
+});
+
+async function caricaMeteo(avvisa) {
+  const citta = leggi("jarvis_citta");
+  const box = $("#meteo");
+  if (!citta) { box.innerHTML = '<div class="vuoto">Imposta la tua città nelle impostazioni ⚙</div>'; return; }
+  try {
+    let coord = null;
+    try { coord = JSON.parse(leggi("jarvis_citta_coord") || "null"); } catch (e) {}
+    if (!coord) {
+      const g = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=it&name=" + encodeURIComponent(citta))).json();
+      const r = (g.results || [])[0];
+      if (!r) throw new Error("città non trovata");
+      coord = { lat: r.latitude, lon: r.longitude, nome: r.name };
+      scrivi("jarvis_citta_coord", JSON.stringify(coord));
+    }
+    const j = await (await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + coord.lat + "&longitude=" + coord.lon +
+      "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m" +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4")).json();
+    const c = j.current, d = j.daily;
+    const giorni = ["DOM", "LUN", "MAR", "MER", "GIO", "VEN", "SAB"];
+    S.meteo = { gradi: Math.round(c.temperature_2m), cielo: METEO_TESTO[c.weather_code] || "", citta: coord.nome };
+    $("#meteo-luogo").textContent = coord.nome.toUpperCase();
+    box.innerHTML =
+      '<div class="meteo-top"><div class="meteo-gradi">' + Math.round(c.temperature_2m) + '<sup>°C</sup></div>' +
+      '<div class="meteo-info"><b>' + escapeHtml(METEO_TESTO[c.weather_code] || "") + '</b>' +
+      'percepita ' + Math.round(c.apparent_temperature) + '° · umidità ' + c.relative_humidity_2m + '%<br>vento ' + Math.round(c.wind_speed_10m) + ' km/h</div></div>' +
+      '<div class="meteo-giorni">' + d.time.map((t, i) =>
+        '<div><small>' + (i ? giorni[new Date(t + "T12:00").getDay()] : "OGGI") + '</small>' + (METEO_ICONE[d.weather_code[i]] || "·") + '<br>' +
+        Math.round(d.temperature_2m_max[i]) + '° <span style="opacity:.6">' + Math.round(d.temperature_2m_min[i]) + '°</span></div>').join("") + '</div>';
+    if (avvisa) notifica("METEO", "Città impostata: " + coord.nome);
+  } catch (e) {
+    box.innerHTML = '<div class="vuoto">Meteo non disponibile (' + escapeHtml(e.message) + ')</div>';
+  }
+}
+
+async function caricaCruscotto() {
+  try {
+    const j = await api("cruscotto");
+    if (!j.ok) return;
+    S.cruscotto = j;
+    const ag = $("#agenda");
+    if (j.erroreCalendario) ag.innerHTML = '<div class="vuoto">Calendario non disponibile</div>';
+    else if (!j.eventi.length) ag.innerHTML = '<div class="vuoto">Nessun altro impegno oggi.' + (j.domani.length ? '<br><span style="color:var(--c)">Domani:</span> ' + escapeHtml(j.domani[0].titolo) + ' alle ' + j.domani[0].inizio.slice(-5) : '') + '</div>';
+    else ag.innerHTML = '<ul class="lista">' + j.eventi.map(e => '<li><span class="ora-ev">' + (e.tutto_il_giorno ? "TUTTO IL G." : e.inizio.slice(-5)) + '</span><span>' + escapeHtml(e.titolo) + '</span></li>').join("") + '</ul>';
+    const po = $("#posta");
+    if (j.erroreEmail) po.innerHTML = '<div class="vuoto">Gmail non disponibile</div>';
+    else po.innerHTML = '<div class="contatore-riga"><span class="contatore">' + j.email.nonLette + '</span>' + (j.email.nonLette === 1 ? "email non letta" : "email non lette") + '</div>' +
+      (j.email.ultime.length ? '<ul class="lista">' + j.email.ultime.map(m => '<li><span class="mitt">' + escapeHtml(m.da.toUpperCase().slice(0, 30)) + '</span><span class="ogg">' + escapeHtml(m.oggetto || "(senza oggetto)") + '</span></li>').join("") + '</ul>' : '');
+  } catch (e) {}
+}
+
+function avviaBatteria() {
+  if (!navigator.getBattery) { $("#d-batteria").textContent = "N/D"; return; }
+  navigator.getBattery().then(b => {
+    const agg = () => { S.batteria = Math.round(b.level * 100); $("#d-batteria").textContent = S.batteria + "%" + (b.charging ? " ⚡" : ""); };
+    agg(); b.onlevelchange = agg; b.onchargingchange = agg;
+  }).catch(() => {});
+}
 
 /* =====================================================================
    STANDBY, BATTIMANI E ANIMAZIONE DI RISVEGLIO

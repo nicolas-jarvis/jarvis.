@@ -1,6 +1,6 @@
 // Service worker di Jarvis: permette di installarlo come app.
 // Usa sempre la versione più recente dal web; la copia salvata serve solo se manca la rete.
-const CACHE = "jarvis-v7";
+const CACHE = "jarvis-v8";
 const FILE = ["./", "index.html", "config.js", "manifest.json", "icona-192.png", "icona-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
